@@ -36,9 +36,8 @@ do {
   const res = await api(`data_sources/${DS}/query`, { page_size: 100, start_cursor: cursor });
   for (const page of res.results) {
     const p = page.properties;
-    // Spine (foto punggung asli) didahulukan, lalu Cover, lalu sampul halaman
-    const spine = p.Spine?.files?.[0];
-    const file = spine ?? p.Cover?.files?.[0] ?? page.cover;
+    // Cover, kalau kosong pakai sampul halaman
+    const file = p.Cover?.files?.[0] ?? page.cover;
     const src = file?.file?.url ?? file?.external?.url;
     let cover = '';
     if (src) {
@@ -57,7 +56,7 @@ do {
       lang: p['Language ']?.select?.name ?? '',
       rating: p.Rating?.select?.name ?? '',
       pages: p['Total Page']?.number ?? 250,
-      url: page.url, cover, spine: !!spine
+      url: page.url, cover, audio: p.Audio?.url ?? ''
     });
   }
   cursor = res.has_more ? res.next_cursor : undefined;
