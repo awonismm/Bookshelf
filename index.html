@@ -7,91 +7,108 @@
 :root{--bg:#fff;--ink:#222;--line:#ddd;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#000;--ink:#eee;--line:#333}}
 body{margin:0;padding:14px;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,sans-serif;text-align:center}
-nav,#ctl,#play{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
-input,select,button,.btn{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:5px 12px;text-decoration:none}
-#flow{position:relative;height:290px;perspective:900px;overflow:hidden;touch-action:pan-y;margin-top:12px}
-.b{position:absolute;left:50%;top:16px;width:150px;height:225px;margin-left:-75px;padding:0;border:0;border-radius:3px;background:#777 center/cover;color:#fff;font:600 15px Georgia,serif;cursor:pointer;transition:transform .4s,opacity .4s;-webkit-box-reflect:below 2px linear-gradient(#0000 70%,#0004)}
+nav,.ctl,#genres{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+input,select,button,.btn{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:5px 12px;text-decoration:none;cursor:pointer}
+#total{margin:8px 0;opacity:.65}#genres button{font-size:12px;padding:2px 9px}#genres .on{border-color:var(--ink)}
+.flow{position:relative;height:265px;perspective:1100px;overflow:hidden;touch-action:pan-y}
+.b{position:absolute;left:50%;top:22px;width:146px;height:220px;margin-left:-73px;padding:0;border:0;background:none;transform-style:preserve-3d;transition:transform .4s}
+.b i,.b u{position:absolute;top:0;height:100%;background:#777 center/cover;color:#fff;font:600 13px Georgia,serif;text-decoration:none;pointer-events:none}
+.b i{left:0;width:100%;box-shadow:inset 3px 0 6px #0005,8px 8px 14px #0004;display:flex;align-items:center;justify-content:center}
+.b u{left:-38px;width:38px;transform-origin:right;transform:rotateY(-90deg);writing-mode:vertical-rl;overflow:hidden;white-space:nowrap;line-height:38px;box-shadow:inset 0 0 10px #0008}
 h2{font-size:17px;margin:6px 0 0}p{margin:2px 0 10px;opacity:.65}
-#seek{width:min(260px,60vw)}
-#play{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
-#play[hidden]{display:none}
-audio{display:none}
+h3{margin:18px 0 0;font-size:16px;border-top:1px solid var(--line);padding-top:12px}
+.ctl input{width:min(220px,40vw)}[hidden]{display:none!important}
+audio{position:sticky;bottom:8px;width:min(500px,100%);margin-top:12px}
 </style>
 <nav>
- <input id="q" type="search" placeholder="Cari judul" aria-label="Cari judul">
+ <input id="q" type="search" placeholder="Cari judul, penulis, genre" aria-label="Cari">
  <select id="year" aria-label="Tahun"><option value="">Semua tahun</option></select>
 </nav>
-<div id="flow"></div>
-<h2 id="t">Memuat…</h2>
-<p id="a"></p>
-<div id="ctl">
- <button id="prev" aria-label="Sebelumnya">‹</button><input id="seek" type="range" min="0" value="0" aria-label="Geser buku"><button id="next" aria-label="Berikutnya">›</button>
- <span id="n"></span><a id="open" class="btn" target="_blank" rel="noopener">Buka catatan</a><button id="listen" hidden>🎧 Dengarkan</button>
-</div>
-<div id="play" hidden>
- <b id="now"></b><button data-s="-15">−15 dtk</button><button id="pp">Jeda</button><button data-s="30">+30 dtk</button>
- <select id="speed" aria-label="Kecepatan"><option>1</option><option>1.25</option><option>1.5</option><option>2</option><option>3</option></select>
- <input id="pos" type="range" min="0" value="0" aria-label="Posisi audio"><span id="time"></span>
-</div>
-<audio></audio>
+<div id="total"></div>
+<div id="genres"></div>
+<main>Memuat…</main>
+<audio controls hidden></audio>
 <script>
 const $ = s => document.querySelector(s), au = $('audio');
-let books = [], shown = [], i = 0, key = '';
-const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-function draw() {
-  shown.forEach((b, k) => {
-    const d = k - i, side = Math.sign(d), n = Math.abs(d);
-    const x = d ? side * (95 + n * 34) : 0;
-    b.el.style.transform = `translateX(${x}px) translateZ(${d ? -110 : 40}px) rotateY(${-side * 58}deg)`;
-    b.el.style.zIndex = 100 - n;
-    b.el.style.opacity = n > 9 ? 0 : 1;
-  });
-  const b = shown[i];
-  $('#t').textContent = b ? b.name : 'Tidak ada buku';
-  $('#a').textContent = b ? b.author.join(', ') : '';
-  $('#n').textContent = b ? `${i + 1} / ${shown.length}` : '';
-  $('#seek').max = Math.max(0, shown.length - 1); $('#seek').value = i;
-  $('#open').hidden = !b; if (b) $('#open').href = b.url;
-  $('#listen').hidden = !b?.audio;
-}
-const go = k => { i = Math.max(0, Math.min(shown.length - 1, k)); draw(); };
-function filter() {
-  const q = $('#q').value.toLowerCase(), y = $('#year').value;
-  shown = books.filter(b => b.name.toLowerCase().includes(q) && (!y || b.year.includes(y)));
-  $('#flow').replaceChildren(...shown.map(b => b.el));
-  go(Math.floor(shown.length / 2));
-}
-$('#listen').onclick = () => {
-  const b = shown[i];
-  // hanya file audio langsung yang bisa diputar di sini; layanan lain dibuka di tab baru
+const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls || ''; if (text) e.textContent = text; return e; };
+let books = [], genre = '', key = '';
+function listen(b) {
   if (!/\.(mp3|m4a|m4b|ogg)(\?|$)/i.test(b.audio)) return window.open(b.audio, '_blank', 'noopener');
-  key = 'pos:' + b.url; au.src = b.audio; $('#now').textContent = b.name; $('#play').hidden = false;
-  au.onloadedmetadata = () => { $('#pos').max = au.duration; try { au.currentTime = +localStorage[key] || 0; } catch {} au.playbackRate = +$('#speed').value; };
+  key = 'pos:' + b.url; au.src = b.audio; au.hidden = false;
+  au.onloadedmetadata = () => { try { au.currentTime = +localStorage[key] || 0; } catch {} };
   au.play();
-};
-au.ontimeupdate = () => { $('#pos').value = au.currentTime; $('#time').textContent = clock(au.currentTime) + ' / ' + clock(au.duration || 0); try { localStorage[key] = au.currentTime; } catch {} };
-au.onplay = au.onpause = () => $('#pp').textContent = au.paused ? 'Putar' : 'Jeda';
-$('#pp').onclick = () => au.paused ? au.play() : au.pause();
-document.querySelectorAll('[data-s]').forEach(e => e.onclick = () => au.currentTime += +e.dataset.s);
-$('#speed').onchange = e => au.playbackRate = +e.target.value;
-$('#pos').oninput = e => au.currentTime = +e.target.value;
-$('#prev').onclick = () => go(i - 1); $('#next').onclick = () => go(i + 1);
-$('#seek').oninput = e => go(+e.target.value);
-$('nav').oninput = filter;
-onkeydown = e => { if (e.key === 'ArrowLeft') go(i - 1); if (e.key === 'ArrowRight') go(i + 1); };
-let x0 = null;
-$('#flow').onpointerdown = e => x0 = e.clientX;
-$('#flow').onpointerup = e => { if (x0 === null) return; const step = Math.round((x0 - e.clientX) / 40); if (step) go(i + step); else { const k = shown.findIndex(b => b.el === e.target); if (k >= 0) go(k); } x0 = null; };
-let last = 0;
-$('#flow').addEventListener('wheel', e => { e.preventDefault(); if (Date.now() - last < 120) return; last = Date.now(); go(i + Math.sign(e.deltaX || e.deltaY)); }, { passive: false });
+}
+au.ontimeupdate = () => { try { localStorage[key] = au.currentTime; } catch {} };
+function makeBook(b) {
+  const e = el('button', 'b'), front = el('i'), spine = el('u', '', b.name);
+  e.title = e.ariaLabel = b.name; e.append(spine, front);
+  if (b.cover) {
+    front.style.backgroundImage = `url("${b.cover}")`;
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas').getContext('2d');
+      c.drawImage(img, 0, 0, 1, 1);
+      const [r, g, bl] = c.getImageData(0, 0, 1, 1).data;
+      spine.style.backgroundColor = `rgb(${r},${g},${bl})`;
+      if (r * .3 + g * .59 + bl * .11 > 150) spine.style.color = '#222';
+    };
+    img.src = b.cover;
+  } else front.textContent = b.name;
+  if (b.spine) { spine.style.background = `url("${b.spine}") center/100% 100%`; spine.textContent = ''; }
+  return e;
+}
+function shelf(year, list) {
+  const flow = el('div', 'flow'), ctl = el('div', 'ctl'), title = el('h2'), author = el('p');
+  const prev = el('button', '', '‹'), next = el('button', '', '›'), seek = el('input'), num = el('span');
+  const open = el('a', 'btn', 'Buka catatan'), hear = el('button', '', '🎧 Dengarkan');
+  const els = list.map(makeBook);
+  let i = Math.floor(list.length / 2);
+  const go = k => {
+    i = Math.max(0, Math.min(list.length - 1, k));
+    els.forEach((e, n) => {
+      const d = n - i, x = d ? d * 74 + Math.sign(d) * 80 : 0;
+      e.style.transform = `translateX(${x}px) translateZ(${d ? -60 : 30}px) rotateY(${d ? 52 : 24}deg)`;
+      e.style.zIndex = d ? n + 1 : 999;
+    });
+    const b = list[i];
+    title.textContent = b.name; author.textContent = b.author.join(', ');
+    num.textContent = `${i + 1} / ${list.length}`; seek.value = i;
+    open.href = b.url; hear.hidden = !b.audio;
+  };
+  seek.type = 'range'; seek.min = 0; seek.max = list.length - 1; seek.ariaLabel = 'Geser buku';
+  open.target = '_blank'; open.rel = 'noopener';
+  prev.onclick = () => go(i - 1); next.onclick = () => go(i + 1);
+  seek.oninput = () => go(+seek.value); hear.onclick = () => listen(list[i]);
+  let x0 = null;
+  flow.onpointerdown = ev => x0 = ev.clientX;
+  flow.onpointerup = ev => {
+    if (x0 === null) return;
+    const step = Math.round((x0 - ev.clientX) / 40), k = els.indexOf(ev.target);
+    if (step) go(i + step); else if (k >= 0) go(k);
+    x0 = null;
+  };
+  flow.append(...els); ctl.append(prev, seek, next, num, open, hear); go(i);
+  return [el('h3', '', `${year} (${list.length})`), flow, title, author, ctl];
+}
+function render() {
+  const q = $('#q').value.toLowerCase(), y = $('#year').value, groups = {};
+  const hit = books.filter(b => `${b.name} ${b.author} ${b.genre}`.toLowerCase().includes(q) && (!genre || b.genre.includes(genre)) && (!y || b.year.includes(y)));
+  for (const b of hit) for (const t of b.year.length ? b.year : ['Belum ada tahun']) if (!y || t === y) (groups[t] ??= []).push(b);
+  const out = Object.keys(groups).sort().reverse().flatMap(t => shelf(t, groups[t]));
+  $('main').replaceChildren(...out.length ? out : [el('p', '', 'Tidak ada buku')]);
+  const all = [...new Set(books.flatMap(b => b.genre))].sort();
+  $('#total').textContent = `${hit.length} dari ${books.length} buku · ${all.length} genre`;
+  $('#genres').replaceChildren(...all.map(g => {
+    const e = el('button', genre === g ? 'on' : '', `${g} ${books.filter(b => b.genre.includes(g)).length}`);
+    e.onclick = () => { genre = genre === g ? '' : g; render(); };
+    return e;
+  }));
+}
+$('#q').oninput = $('#year').onchange = render;
 fetch('books.json', { cache: 'no-store' }).then(r => r.json()).then(data => {
   books = data.sort((a, b) => a.name.localeCompare(b.name));
-  for (const b of books) {
-    b.el = document.createElement('button'); b.el.className = 'b'; b.el.title = b.name; b.el.ariaLabel = b.name;
-    if (b.cover) b.el.style.backgroundImage = `url("${b.cover}")`; else b.el.textContent = b.name;
-  }
   for (const y of [...new Set(books.flatMap(b => b.year))].sort()) $('#year').add(new Option(y));
-  filter();
-}).catch(() => $('#t').textContent = 'Data buku belum ada. Jalankan workflow di tab Actions.');
+  render();
+}).catch(() => $('main').textContent = 'Data buku belum ada. Jalankan workflow di tab Actions.');
 </script>
 </html>
