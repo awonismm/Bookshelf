@@ -36,6 +36,7 @@ aside.reader{width:min(640px,100vw);display:flex;flex-direction:column;gap:10px}
  background:linear-gradient(#0000 244px,#c8945f 244px 264px,#a8713f 264px),linear-gradient(90deg,#0006,#0000 12% 88%,#0006),repeating-linear-gradient(90deg,#6f472a 0 58px,#66402600 58px 60px),#5b381f;
  box-shadow:0 8px 16px #0004}
 .flow .b{top:30px}
+.flow{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 </style>
 <nav>
  <input id="q" type="search" placeholder="Cari judul, penulis, genre" aria-label="Cari">
@@ -105,13 +106,15 @@ function tint(box, b) {
   const img = new Image();
   img.onload = () => {
     const c = document.createElement('canvas').getContext('2d');
-    c.drawImage(img, 0, 0, 1, 1);
-    const [r, g, bl] = c.getImageData(0, 0, 1, 1).data;
+    c.drawImage(img, 0, 0, 16, 16);
+    const px = c.getImageData(0, 0, 16, 16).data;
+    const [r, g, bl] = [0, 1, 2].map(k => Math.round(px.reduce((t, v, j) => j % 4 === k ? t + v : t, 0) / 256));
     box.style.backgroundImage = `linear-gradient(rgba(${r},${g},${bl},.45),rgba(${r},${g},${bl},.15))`;
   };
   img.src = b.cover;
 }
 function read(b) {
+  if (b.ebook === b.url) return window.open(b.url, '_blank', 'noopener'); // file unggahan: buka di Notion
   const box = $('aside'), head = el('div', 'ctl'), back = el('button', '', '‹ Info buku'), tab = el('a', 'btn', 'Tab baru'), shut = el('button', '', 'Tutup'), f = el('iframe', 'pdf');
   back.onclick = () => detail(b); shut.onclick = () => box.hidden = true;
   tab.href = b.ebook; tab.target = '_blank'; tab.rel = 'noopener';
@@ -119,6 +122,10 @@ function read(b) {
   f.src = drive ? `https://drive.google.com/file/d/${drive[1]}/preview` : b.ebook;
   f.title = b.name; head.append(back, tab, shut); box.replaceChildren(head, f);
   box.className = 'reader'; box.style.backgroundImage = ''; box.hidden = false;
+}
+function kosong(b, kolom) {
+  detail(b);
+  $('aside').append(el('p', '', `Belum ada tautan. Isi kolom "${kolom}" untuk buku ini di Notion, lalu jalankan Run workflow.`));
 }
 function detail(b) {
   const box = $('aside'), close = el('button', '', 'Tutup'), img = el('img'), info = el('dl'), link = el('a', 'btn', 'Buka di Notion');
@@ -136,7 +143,9 @@ function detail(b) {
 onkeydown = e => { if (e.key === 'Escape') $('aside').hidden = true; };
 // warna punggung pilihan sendiri: 'Judul': '#warna'
 const WARNA = { 'Platina Data': '#000', 'Second Sister': '#000', 'Ronggeng Dukuh Paruk': '#b3201b' };
+const warnaUntuk = n => Object.entries(WARNA).find(([k]) => n.toLowerCase().includes(k.toLowerCase()))?.[1];
 function makeBook(b) {
+  const pilihan = warnaUntuk(b.name.replace(/\s+/g, ' '));
   const e = el('button', 'b'), front = el('i'), spine = el('u', '', b.name);
   e.title = e.ariaLabel = b.name; e.append(spine, front);
   e.style.setProperty('--d', Math.min(80, Math.max(22, b.pages / 7)) + 'px');
@@ -145,22 +154,23 @@ function makeBook(b) {
     const img = new Image();
     img.onload = () => {
       const c = document.createElement('canvas').getContext('2d');
-      c.drawImage(img, 0, 0, 1, 1);
-      const [r, g, bl] = c.getImageData(0, 0, 1, 1).data;
-      if (WARNA[b.name]) return;
+      c.drawImage(img, 0, 0, 16, 16);
+      const px = c.getImageData(0, 0, 16, 16).data;
+      const [r, g, bl] = [0, 1, 2].map(k => Math.round(px.reduce((t, v, j) => j % 4 === k ? t + v : t, 0) / 256));
+      if (pilihan) return;
       spine.style.backgroundColor = `rgb(${r},${g},${bl})`;
       if (r * .3 + g * .59 + bl * .11 > 150) spine.style.color = '#222';
     };
     img.src = b.cover;
   } else front.textContent = b.name;
-  if (WARNA[b.name]) spine.style.backgroundColor = WARNA[b.name];
+  if (pilihan) { spine.style.backgroundColor = pilihan; spine.style.color = '#fff'; }
   if (b.spine) { spine.style.background = `url("${b.spine}") center/100% 100%`; spine.textContent = ''; }
   return e;
 }
 function shelf(year, list) {
   const flow = el('div', 'flow'), ctl = el('div', 'ctl'), title = el('h2'), author = el('p');
   const prev = el('button', '', '‹'), next = el('button', '', '›'), seek = el('input'), num = el('span');
-  const open = el('button', '', 'Buka catatan'), hear = el('button', '', '🎧 Dengarkan');
+  const open = el('button', '', 'Buka catatan'), hear = el('button', '', '🎧 Dengarkan'), baca = el('button', '', '📖 Baca');
   const els = list.map(makeBook);
   let i = Math.floor(list.length / 2);
   const go = k => {
@@ -173,12 +183,12 @@ function shelf(year, list) {
     const b = list[i];
     title.textContent = b.name; author.textContent = b.author.join(', ');
     num.textContent = `${i + 1} / ${list.length}`; seek.value = i;
-    hear.hidden = !b.audio;
   };
   seek.type = 'range'; seek.min = 0; seek.max = list.length - 1; seek.ariaLabel = 'Geser buku';
   open.onclick = () => detail(list[i]);
   prev.onclick = () => go(i - 1); next.onclick = () => go(i + 1);
-  seek.oninput = () => go(+seek.value); hear.onclick = () => listen(list[i]);
+  seek.oninput = () => go(+seek.value); hear.onclick = () => list[i].audio ? listen(list[i]) : kosong(list[i], 'Audio');
+  baca.onclick = () => /^https:/.test(list[i].ebook) ? read(list[i]) : kosong(list[i], 'Ebook');
   let x0 = null;
   flow.onpointerdown = ev => x0 = ev.clientX;
   flow.onpointerup = ev => {
@@ -187,7 +197,7 @@ function shelf(year, list) {
     if (step) go(i + step); else if (k >= 0) go(k);
     x0 = null;
   };
-  flow.append(...els); ctl.append(prev, seek, next, num, open, hear); go(i);
+  flow.append(...els); ctl.append(prev, seek, next, num, open, hear, baca); go(i);
   return [el('h3', '', `${year} (${list.length})`), flow, title, author, ctl];
 }
 function render() {

@@ -18,6 +18,14 @@ async function api(path, body) {
   throw new Error('Notion membatasi permintaan, coba jalankan lagi');
 }
 
+// Kolom Audio/Ebook boleh bertipe URL atau Files & media.
+// File yang diunggah ke Notion TIDAK disalin ke situs publik; rak hanya menautkan halaman Notion-nya.
+const tautan = (prop, page) => {
+  if (prop?.url) return prop.url;
+  const f = prop?.files?.[0];
+  return f?.external?.url ?? (f ? page.url : '');
+};
+
 const cache = new Map();
 async function title(id) {
   if (!cache.has(id)) {
@@ -66,7 +74,7 @@ do {
       lang: p['Language ']?.select?.name ?? '',
       rating: p.Rating?.select?.name ?? '',
       pages: p['Total Page']?.number ?? 250,
-      url: page.url, cover, spine, audio: p.Audio?.url ?? '', ebook: p.Ebook?.url ?? ''
+      url: page.url, cover, spine, audio: tautan(p.Audio, page), ebook: tautan(p.Ebook, page)
     });
   }
   cursor = res.has_more ? res.next_cursor : undefined;
