@@ -4,8 +4,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rak Buku</title>
 <style>
-:root{--bg:#fff;--ink:#222;--line:#ddd;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--ink:#eee;--line:#333}}
+:root{--bg:#e9f1ee;--ink:#1f332e;--line:#b9d0c8;--btn:#2f6f62;--on:#d9785a;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#14211e;--ink:#e6efec;--line:#2f4a43;--btn:#3f8a7a}}
 body{margin:0;padding:14px;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,sans-serif;text-align:center}
 nav,.ctl,#genres{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
 input,select,button,.btn{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:5px 12px;text-decoration:none;cursor:pointer}
@@ -14,34 +14,132 @@ input,select,button,.btn{font:inherit;color:inherit;background:var(--bg);border:
 .b{position:absolute;left:50%;top:22px;width:146px;height:220px;margin-left:-73px;padding:0;border:0;background:none;transform-style:preserve-3d;transition:transform .4s}
 .b i,.b u{position:absolute;top:0;height:100%;background:#777 center/cover;color:#fff;font:600 13px Georgia,serif;text-decoration:none;pointer-events:none}
 .b i{left:0;width:100%;box-shadow:inset 3px 0 6px #0005,8px 8px 14px #0004;display:flex;align-items:center;justify-content:center}
-.b u{left:-38px;width:38px;transform-origin:right;transform:rotateY(-90deg);writing-mode:vertical-rl;overflow:hidden;white-space:nowrap;line-height:38px;box-shadow:inset 0 0 10px #0008}
+.b:focus{outline:0}.b:focus-visible i{outline:2px solid var(--ink)}
+.b u{left:calc(.5px - var(--d));width:var(--d);transform-origin:right;transform:rotateY(-90deg);writing-mode:vertical-rl;overflow:hidden;white-space:nowrap;line-height:var(--d);box-shadow:inset 0 0 10px #0008}
 h2{font-size:17px;margin:6px 0 0}p{margin:2px 0 10px;opacity:.65}
 h3{margin:18px 0 0;font-size:16px;border-top:1px solid var(--line);padding-top:12px}
 .ctl input{width:min(220px,40vw)}[hidden]{display:none!important}
+aside{position:fixed;top:0;right:0;bottom:0;width:min(300px,85vw);box-sizing:border-box;padding:16px;overflow:auto;background:var(--bg);border-left:1px solid var(--line);box-shadow:-8px 0 20px #0002;text-align:left;z-index:2000}
+aside img{display:block;width:120px;margin:12px 0}aside dt{opacity:.6;margin-top:8px}aside dd{margin:0}
 audio{position:sticky;bottom:8px;width:min(500px,100%);margin-top:12px}
+body{min-height:100vh}
+button,.btn{background:var(--btn);border-color:var(--btn);color:#fff}
+#genres button{background:transparent;color:var(--ink)}
+#genres .on{background:var(--on);border-color:var(--on);color:#fff}
+.b{background:none;border:0}
+input[type=range]{accent-color:var(--btn)}
+.player{text-align:center}.player img.big{width:170px;margin:18px auto;box-shadow:0 10px 24px #0006}
+.player input{box-sizing:border-box;width:100%;margin-top:8px}.player .ctl{margin:10px 0}.player .play{width:58px;height:58px;font-size:18px}
+.player iframe{width:100%;height:232px;border:0}
+aside.reader{width:min(640px,100vw);display:flex;flex-direction:column;gap:10px}.reader iframe.pdf{flex:1;width:100%;border:0;background:#fff}
+.flow{height:286px;max-width:760px;margin:10px auto 0;border:12px solid #8a5a33;border-bottom-width:6px;border-radius:6px;
+ background:linear-gradient(#0000 244px,#c8945f 244px 264px,#a8713f 264px),linear-gradient(90deg,#0006,#0000 12% 88%,#0006),repeating-linear-gradient(90deg,#6f472a 0 58px,#66402600 58px 60px),#5b381f;
+ box-shadow:0 8px 16px #0004}
+.flow .b{top:30px}
 </style>
 <nav>
  <input id="q" type="search" placeholder="Cari judul, penulis, genre" aria-label="Cari">
  <select id="year" aria-label="Tahun"><option value="">Semua tahun</option></select>
+ <select id="lang" aria-label="Bahasa"><option value="">Semua bahasa</option></select>
 </nav>
 <div id="total"></div>
 <div id="genres"></div>
 <main>Memuat…</main>
-<audio controls hidden></audio>
+<aside hidden></aside>
+<audio></audio>
 <script>
 const $ = s => document.querySelector(s), au = $('audio');
 const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls || ''; if (text) e.textContent = text; return e; };
 let books = [], genre = '', key = '';
+const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+let sleep;
 function listen(b) {
-  if (!/\.(mp3|m4a|m4b|ogg)(\?|$)/i.test(b.audio)) return window.open(b.audio, '_blank', 'noopener');
-  key = 'pos:' + b.url; au.src = b.audio; au.hidden = false;
-  au.onloadedmetadata = () => { try { au.currentTime = +localStorage[key] || 0; } catch {} };
-  au.play();
+  const yt = b.audio.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=)([\w-]{11})/);
+  const sp = b.audio.match(/open\.spotify\.com\/(?:intl-\w+\/)?(episode|show|track|album|playlist)\/(\w+)/);
+  const direct = /\.(mp3|m4a|m4b|ogg)(\?|$)/i.test(b.audio);
+  if (!yt && !sp && !direct) return window.open(b.audio, '_blank', 'noopener');
+  const box = $('aside'), back = el('button', '', '‹ Info buku'), img = el('img', 'big');
+  back.onclick = () => detail(b);
+  const shut = el('button', '', 'Tutup'), head = el('div', 'ctl');
+  shut.onclick = () => box.hidden = true; head.append(back, shut);
+  img.src = b.cover; img.alt = ''; img.hidden = !b.cover;
+  box.replaceChildren(head, img, el('h2', '', b.name), el('p', '', b.author.join(', ')));
+  box.className = 'player'; box.hidden = false; tint(box, b);
+  if (!direct) {
+    au.pause();
+    const f = el('iframe');
+    f.src = yt ? `https://www.youtube.com/embed/${yt[1]}` : `https://open.spotify.com/embed/${sp[1]}/${sp[2]}`;
+    f.allow = 'autoplay; encrypted-media'; f.title = 'Audiobook';
+    return box.append(f);
+  }
+  const pos = el('input'), time = el('p'), row = el('div', 'ctl'), extra = el('div', 'ctl');
+  const back15 = el('button', '', '↺ 15'), play = el('button', 'play', '▶'), fwd = el('button', '', '30 ↻');
+  const speed = el('select'), timer = el('select');
+  pos.type = 'range'; pos.value = 0; pos.ariaLabel = 'Posisi audio';
+  for (const v of [1, 1.25, 1.5, 2, 3]) speed.add(new Option(v + '×', v));
+  for (const [t, v] of [['Timer mati', 0], ['15 menit', 15], ['30 menit', 30], ['60 menit', 60]]) timer.add(new Option(t, v));
+  const sync = () => {
+    const d = au.duration || 0;
+    pos.max = d; pos.value = au.currentTime;
+    time.textContent = `${clock(au.currentTime)}  /  -${clock(Math.max(0, d - au.currentTime))}`;
+    play.textContent = au.paused ? '▶' : '❚❚';
+  };
+  if (key !== 'pos:' + b.url) {
+    key = 'pos:' + b.url; au.src = b.audio;
+    au.addEventListener('loadedmetadata', () => { try { au.currentTime = +localStorage[key] || 0; } catch {} }, { once: true });
+  }
+  au.ontimeupdate = () => { try { if (au.currentTime) localStorage[key] = au.currentTime; } catch {} sync(); };
+  au.onplay = au.onpause = au.ondurationchange = sync;
+  au.onerror = () => time.textContent = 'Audio tidak bisa diputar. Cek tautannya.';
+  play.onclick = () => au.paused ? au.play() : au.pause();
+  back15.onclick = () => au.currentTime -= 15; fwd.onclick = () => au.currentTime += 30;
+  pos.oninput = () => au.currentTime = +pos.value;
+  speed.value = au.playbackRate; speed.onchange = () => au.playbackRate = au.defaultPlaybackRate = +speed.value;
+  timer.onchange = () => { clearTimeout(sleep); if (+timer.value) sleep = setTimeout(() => au.pause(), timer.value * 60000); };
+  row.append(back15, play, fwd); extra.append(speed, timer);
+  box.append(pos, time, row, extra); sync();
 }
-au.ontimeupdate = () => { try { localStorage[key] = au.currentTime; } catch {} };
+function tint(box, b) {
+  box.style.backgroundImage = '';
+  if (!b.cover) return;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas').getContext('2d');
+    c.drawImage(img, 0, 0, 1, 1);
+    const [r, g, bl] = c.getImageData(0, 0, 1, 1).data;
+    box.style.backgroundImage = `linear-gradient(rgba(${r},${g},${bl},.45),rgba(${r},${g},${bl},.15))`;
+  };
+  img.src = b.cover;
+}
+function read(b) {
+  const box = $('aside'), head = el('div', 'ctl'), back = el('button', '', '‹ Info buku'), tab = el('a', 'btn', 'Tab baru'), shut = el('button', '', 'Tutup'), f = el('iframe', 'pdf');
+  back.onclick = () => detail(b); shut.onclick = () => box.hidden = true;
+  tab.href = b.ebook; tab.target = '_blank'; tab.rel = 'noopener';
+  const drive = b.ebook.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/);
+  f.src = drive ? `https://drive.google.com/file/d/${drive[1]}/preview` : b.ebook;
+  f.title = b.name; head.append(back, tab, shut); box.replaceChildren(head, f);
+  box.className = 'reader'; box.style.backgroundImage = ''; box.hidden = false;
+}
+function detail(b) {
+  const box = $('aside'), close = el('button', '', 'Tutup'), img = el('img'), info = el('dl'), link = el('a', 'btn', 'Buka di Notion');
+  close.onclick = () => box.hidden = true;
+  img.src = b.cover; img.alt = ''; img.hidden = !b.cover;
+  for (const [k, v] of [['Penulis', b.author.join(', ')], ['Genre', b.genre.join(', ')], ['Tahun baca', b.year.join(', ')], ['Rating', b.rating], ['Bahasa', b.lang]])
+    if (v) info.append(el('dt', '', k), el('dd', '', String(v)));
+  link.href = b.url; link.target = '_blank'; link.rel = 'noopener';
+  box.replaceChildren(close, img, el('h2', '', b.name), info, el('p'), link);
+  box.className = ''; box.style.backgroundImage = '';
+  if (b.audio) { const h = el('button', '', '🎧 Putar audiobook'); h.onclick = () => listen(b); box.append(el('p'), h); }
+  if (/^https:/.test(b.ebook)) { const r = el('button', '', '📖 Baca'); r.onclick = () => read(b); box.append(el('p'), r); }
+  box.hidden = false;
+}
+onkeydown = e => { if (e.key === 'Escape') $('aside').hidden = true; };
+// warna punggung pilihan sendiri: 'Judul': '#warna'
+const WARNA = { 'Platina Data': '#000', 'Second Sister': '#000', 'Ronggeng Dukuh Paruk': '#b3201b' };
 function makeBook(b) {
   const e = el('button', 'b'), front = el('i'), spine = el('u', '', b.name);
   e.title = e.ariaLabel = b.name; e.append(spine, front);
+  e.style.setProperty('--d', Math.min(80, Math.max(22, b.pages / 7)) + 'px');
   if (b.cover) {
     front.style.backgroundImage = `url("${b.cover}")`;
     const img = new Image();
@@ -49,34 +147,36 @@ function makeBook(b) {
       const c = document.createElement('canvas').getContext('2d');
       c.drawImage(img, 0, 0, 1, 1);
       const [r, g, bl] = c.getImageData(0, 0, 1, 1).data;
+      if (WARNA[b.name]) return;
       spine.style.backgroundColor = `rgb(${r},${g},${bl})`;
       if (r * .3 + g * .59 + bl * .11 > 150) spine.style.color = '#222';
     };
     img.src = b.cover;
   } else front.textContent = b.name;
+  if (WARNA[b.name]) spine.style.backgroundColor = WARNA[b.name];
   if (b.spine) { spine.style.background = `url("${b.spine}") center/100% 100%`; spine.textContent = ''; }
   return e;
 }
 function shelf(year, list) {
   const flow = el('div', 'flow'), ctl = el('div', 'ctl'), title = el('h2'), author = el('p');
   const prev = el('button', '', '‹'), next = el('button', '', '›'), seek = el('input'), num = el('span');
-  const open = el('a', 'btn', 'Buka catatan'), hear = el('button', '', '🎧 Dengarkan');
+  const open = el('button', '', 'Buka catatan'), hear = el('button', '', '🎧 Dengarkan');
   const els = list.map(makeBook);
   let i = Math.floor(list.length / 2);
   const go = k => {
     i = Math.max(0, Math.min(list.length - 1, k));
     els.forEach((e, n) => {
-      const d = n - i, x = d ? d * 74 + Math.sign(d) * 80 : 0;
-      e.style.transform = `translateX(${x}px) translateZ(${d ? -60 : 30}px) rotateY(${d ? 52 : 24}deg)`;
+      const d = n - i, x = d ? d * 100 + Math.sign(d) * 75 : 0;
+      e.style.transform = `translateX(${x}px) translateZ(${d ? -60 : 30}px) rotateY(${d ? 55 : 38}deg)`;
       e.style.zIndex = d ? n + 1 : 999;
     });
     const b = list[i];
     title.textContent = b.name; author.textContent = b.author.join(', ');
     num.textContent = `${i + 1} / ${list.length}`; seek.value = i;
-    open.href = b.url; hear.hidden = !b.audio;
+    hear.hidden = !b.audio;
   };
   seek.type = 'range'; seek.min = 0; seek.max = list.length - 1; seek.ariaLabel = 'Geser buku';
-  open.target = '_blank'; open.rel = 'noopener';
+  open.onclick = () => detail(list[i]);
   prev.onclick = () => go(i - 1); next.onclick = () => go(i + 1);
   seek.oninput = () => go(+seek.value); hear.onclick = () => listen(list[i]);
   let x0 = null;
@@ -92,7 +192,7 @@ function shelf(year, list) {
 }
 function render() {
   const q = $('#q').value.toLowerCase(), y = $('#year').value, groups = {};
-  const hit = books.filter(b => `${b.name} ${b.author} ${b.genre}`.toLowerCase().includes(q) && (!genre || b.genre.includes(genre)) && (!y || b.year.includes(y)));
+  const hit = books.filter(b => `${b.name} ${b.author} ${b.genre}`.toLowerCase().includes(q) && (!genre || b.genre.includes(genre)) && (!y || b.year.includes(y)) && (!$('#lang').value || b.lang === $('#lang').value));
   for (const b of hit) for (const t of b.year.length ? b.year : ['Belum ada tahun']) if (!y || t === y) (groups[t] ??= []).push(b);
   const out = Object.keys(groups).sort().reverse().flatMap(t => shelf(t, groups[t]));
   $('main').replaceChildren(...out.length ? out : [el('p', '', 'Tidak ada buku')]);
@@ -104,10 +204,11 @@ function render() {
     return e;
   }));
 }
-$('#q').oninput = $('#year').onchange = render;
+$('#q').oninput = $('#year').onchange = $('#lang').onchange = render;
 fetch('books.json', { cache: 'no-store' }).then(r => r.json()).then(data => {
   books = data.sort((a, b) => a.name.localeCompare(b.name));
   for (const y of [...new Set(books.flatMap(b => b.year))].sort()) $('#year').add(new Option(y));
+  for (const l of [...new Set(books.map(b => b.lang).filter(Boolean))].sort()) $('#lang').add(new Option(l));
   render();
 }).catch(() => $('main').textContent = 'Data buku belum ada. Jalankan workflow di tab Actions.');
 </script>

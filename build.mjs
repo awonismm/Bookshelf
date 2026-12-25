@@ -48,6 +48,16 @@ do {
         await writeFile('site/' + cover, Buffer.from(await img.arrayBuffer()));
       }
     }
+    let spine = '';
+    const sf = p.Spine?.files?.[0];
+    const surl = sf?.file?.url ?? sf?.external?.url;
+    if (surl) {
+      const img = await fetch(surl).catch(() => null);
+      if (img?.ok) {
+        spine = 'covers/' + page.id + '-spine';
+        await writeFile('site/' + spine, Buffer.from(await img.arrayBuffer()));
+      }
+    }
     books.push({
       name: p.Name.title.map(x => x.plain_text).join('') || 'Tanpa judul',
       author: (p.Author?.multi_select ?? []).map(x => x.name),
@@ -56,7 +66,7 @@ do {
       lang: p['Language ']?.select?.name ?? '',
       rating: p.Rating?.select?.name ?? '',
       pages: p['Total Page']?.number ?? 250,
-      url: page.url, cover, audio: p.Audio?.url ?? ''
+      url: page.url, cover, spine, audio: p.Audio?.url ?? '', ebook: p.Ebook?.url ?? ''
     });
   }
   cursor = res.has_more ? res.next_cursor : undefined;
