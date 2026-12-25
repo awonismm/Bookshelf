@@ -164,7 +164,6 @@ function makeBook(b) {
     img.src = b.cover;
   } else front.textContent = b.name;
   if (pilihan) { spine.style.backgroundColor = pilihan; spine.style.color = '#fff'; }
-  if (b.name.includes('and Punishment')) { front.style.backgroundSize = '110% 104%'; front.style.borderLeft = '4px solid #000'; front.style.boxSizing = 'border-box'; }
   if (b.spine) { spine.style.background = `url("${b.spine}") center/100% 100%`; spine.textContent = ''; }
   return e;
 }
