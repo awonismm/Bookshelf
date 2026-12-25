@@ -10,11 +10,16 @@ body{margin:0;padding:14px;background:var(--bg);color:var(--ink);font:15px/1.4 C
 nav,.ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
 input,select,button,.btn{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:5px 12px;text-decoration:none;cursor:pointer}
 #total{margin:8px 0;opacity:.65}
-.b{position:relative;flex:0 0 var(--d);height:var(--h);padding:0;border:0;background:none;transition:flex-basis .35s,height .35s,transform .35s,margin .35s}
-.b i,.b u{position:absolute;top:0;left:0;width:100%;height:100%;background:#777 center/cover;color:#fff;font:600 13px Cambria,Georgia,serif;font-style:normal;text-decoration:none;pointer-events:none;transition:opacity .3s}
-.b i{display:flex;align-items:center;justify-content:center;opacity:0;overflow:hidden;box-shadow:inset 3px 0 6px #0005,8px 8px 14px #0006}
-.b u{writing-mode:vertical-rl;box-sizing:border-box;padding:6px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:var(--d);box-shadow:inset 0 0 10px #0008}
-.b.on{flex-basis:146px;height:220px;margin:0 8px;transform:translateY(-14px)}.b.on i{opacity:1}.b.on u{opacity:0}
+.b{position:relative;flex:0 0 var(--d);height:var(--h);padding:0;border:0;background:none;perspective:900px;transition:flex-basis .7s cubic-bezier(.3,.8,.3,1),height .7s,margin .7s}
+.k{position:absolute;top:0;left:0;width:var(--d);height:100%;transform-style:preserve-3d;transform-origin:left center;transition:transform .7s cubic-bezier(.3,.8,.3,1);pointer-events:none}
+.b i,.b u{position:absolute;top:0;height:100%;background:#777 center/cover;color:#fff;font:600 13px Cambria,Georgia,serif;font-style:normal;text-decoration:none;backface-visibility:hidden}
+.b i{left:var(--d);width:146px;display:flex;align-items:center;justify-content:center;overflow:hidden;transform-origin:left center;transform:rotateY(90deg);box-shadow:inset 10px 0 10px -6px #0007}
+.b u{left:0;width:var(--d);writing-mode:vertical-rl;box-sizing:border-box;padding:6px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:var(--d);box-shadow:inset 0 0 10px #0008}
+.kertas{position:absolute;left:0;top:0;width:var(--d);height:146px;transform-origin:top;transform:rotateX(-90deg);background:repeating-linear-gradient(90deg,#f4ecd8 0 2px,#d8ccb0 2px 3px)}
+.b.on{flex-basis:calc(145px + var(--d) * .34);height:220px;margin:0 8px;z-index:2}
+.b.on .k{transform:translate3d(8px,-14px,0) rotateX(-7deg) rotateY(-70deg)}
+.b:not(.on):hover .k{transform:translateY(-6px)}
+@media(prefers-reduced-motion:reduce){.b,.k{transition:none}}
 .b:focus{outline:0}.b:focus-visible{outline:2px solid #fff}
 h2{font-size:17px;margin:6px 0 0}p{margin:2px 0 10px;opacity:.65}
 h3{margin:18px 0 0;font-size:16px;border-top:1px solid var(--line);padding-top:12px}
@@ -187,7 +192,8 @@ const warnaUntuk = n => Object.entries(WARNA).find(([k]) => n.toLowerCase().incl
 function makeBook(b) {
   const pilihan = warnaUntuk(b.name.replace(/\s+/g, ' '));
   const e = el('button', 'b'), front = el('i'), spine = el('u', '', b.name);
-  e.title = e.ariaLabel = b.name; e.append(spine, front);
+  e.title = e.ariaLabel = b.name;
+  const kotak = el('span', 'k'); kotak.append(el('span', 'kertas'), spine, front); e.append(kotak);
   e.style.setProperty('--d', Math.min(80, Math.max(22, b.pages / 7)) + 'px');
   const acak = [...b.name].reduce((t, c) => (t * 31 + c.charCodeAt(0)) % 997, 7);
   e.style.setProperty('--h', 178 + acak % 49 + 'px');
@@ -206,7 +212,12 @@ function makeBook(b) {
     img.src = b.cover;
   } else front.textContent = b.name;
   if (pilihan) { spine.style.backgroundColor = pilihan; spine.style.color = '#fff'; }
-  if (b.spine) { spine.style.background = `url("${b.spine}") center/100% 100%`; spine.textContent = ''; }
+  if (b.spine) { spine.style.background = `url("${b.spine}") center/100% 100%`; spine.textContent = '';
+    // lebar punggung mengikuti bentuk asli gambarmu, supaya tidak gepeng
+    const g = new Image();
+    g.onload = () => e.style.setProperty('--d', Math.min(80, Math.max(22, parseFloat(e.style.getPropertyValue('--h')) * g.naturalWidth / g.naturalHeight)) + 'px');
+    g.src = b.spine;
+  }
   return e;
 }
 // foto hiasanmu sendiri (PNG tanpa latar): tempel tautannya di sini, contoh ['https://.../figurku.png']
@@ -353,7 +364,7 @@ function shelf(year, list) {
     author.textContent = b ? b.author.join(', ') : 'Klik buku untuk melihat sampulnya';
     for (const t of [open, hear, baca]) t.disabled = !b;
     seek.value = Math.max(0, i); num.textContent = `${b ? i + 1 : '–'} / ${list.length}`;
-    if (b) setTimeout(() => flow.scrollTo({ left: els[i].offsetLeft - flow.clientWidth / 2 + 73, behavior: 'smooth' }), 360);
+    if (b) setTimeout(() => flow.scrollTo({ left: els[i].offsetLeft - flow.clientWidth / 2 + 85, behavior: 'smooth' }), 720);
   };
   els.forEach((e, n) => e.onclick = () => { const k = i === n ? -1 : n; tutupSemua(); go(k); });
   flow.tutup = () => go(-1);
