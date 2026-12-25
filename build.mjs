@@ -70,10 +70,15 @@ do {
       name: p.Name.title.map(x => x.plain_text).join('') || 'Tanpa judul',
       author: (p.Author?.multi_select ?? []).map(x => x.name),
       year: await titles(p['Year Read']),
-      genre: await titles(p.Genres),
+      genre: (p.Genres?.multi_select ?? []).map(x => x.name),
       lang: p['Language ']?.select?.name ?? '',
       rating: p.Rating?.select?.name ?? '',
       pages: p['Total Page']?.number ?? 250,
+      type: p['Type Books']?.select?.name ?? '',
+      status: p.Status?.formula?.string ?? '',
+      read: p['Pages read']?.rollup?.number ?? 0,
+      total: p['Total Page']?.number ?? 0,
+      favorite: p['Add to favorites']?.checkbox ?? false,
       url: page.url, cover, spine, audio: tautan(p.Audio, page), ebook: tautan(p.Ebook, page)
     });
   }

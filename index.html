@@ -4,54 +4,92 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rak Buku</title>
 <style>
-:root{--bg:#e9f1ee;--ink:#1f332e;--line:#b9d0c8;--btn:#2f6f62;--on:#d9785a;color-scheme:light dark}
+:root{--bg:#e9f1ee;--ink:#1f332e;--line:#b9d0c8;--btn:#2f6f62;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#14211e;--ink:#e6efec;--line:#2f4a43;--btn:#3f8a7a}}
-body{margin:0;padding:14px;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,sans-serif;text-align:center}
-nav,.ctl,#genres{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+body{margin:0;padding:14px;background:var(--bg);color:var(--ink);font:15px/1.4 Cambria,Georgia,serif;text-align:center}
+nav,.ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
 input,select,button,.btn{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:5px 12px;text-decoration:none;cursor:pointer}
-#total{margin:8px 0;opacity:.65}#genres button{font-size:12px;padding:2px 9px}#genres .on{border-color:var(--ink)}
-.flow{position:relative;height:265px;perspective:1100px;overflow:hidden;touch-action:pan-y}
-.b{position:absolute;left:50%;top:22px;width:146px;height:220px;margin-left:-73px;padding:0;border:0;background:none;transform-style:preserve-3d;transition:transform .4s}
-.b i,.b u{position:absolute;top:0;height:100%;background:#777 center/cover;color:#fff;font:600 13px Georgia,serif;text-decoration:none;pointer-events:none}
-.b i{left:0;width:100%;box-shadow:inset 3px 0 6px #0005,8px 8px 14px #0004;display:flex;align-items:center;justify-content:center}
-.b:focus{outline:0}.b:focus-visible i{outline:2px solid var(--ink)}
-.b u{left:calc(.5px - var(--d));width:var(--d);transform-origin:right;transform:rotateY(-90deg);writing-mode:vertical-rl;overflow:hidden;white-space:nowrap;line-height:var(--d);box-shadow:inset 0 0 10px #0008}
+#total{margin:8px 0;opacity:.65}
+.b{position:relative;flex:0 0 var(--d);height:var(--h);padding:0;border:0;background:none;transition:flex-basis .35s,height .35s,transform .35s,margin .35s}
+.b i,.b u{position:absolute;top:0;left:0;width:100%;height:100%;background:#777 center/cover;color:#fff;font:600 13px Cambria,Georgia,serif;font-style:normal;text-decoration:none;pointer-events:none;transition:opacity .3s}
+.b i{display:flex;align-items:center;justify-content:center;opacity:0;overflow:hidden;box-shadow:inset 3px 0 6px #0005,8px 8px 14px #0006}
+.b u{writing-mode:vertical-rl;box-sizing:border-box;padding:6px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:var(--d);box-shadow:inset 0 0 10px #0008}
+.b.on{flex-basis:146px;height:220px;margin:0 8px;transform:translateY(-14px)}.b.on i{opacity:1}.b.on u{opacity:0}
+.b:focus{outline:0}.b:focus-visible{outline:2px solid #fff}
 h2{font-size:17px;margin:6px 0 0}p{margin:2px 0 10px;opacity:.65}
 h3{margin:18px 0 0;font-size:16px;border-top:1px solid var(--line);padding-top:12px}
-.ctl input{width:min(220px,40vw)}[hidden]{display:none!important}
+.ctl input{width:min(220px,40vw)}.flow+.ctl{margin-top:10px}[hidden]{display:none!important}
 aside{position:fixed;top:0;right:0;bottom:0;width:min(300px,85vw);box-sizing:border-box;padding:16px;overflow:auto;background:var(--bg);border-left:1px solid var(--line);box-shadow:-8px 0 20px #0002;text-align:left;z-index:2000}
 aside img{display:block;width:120px;margin:12px 0}aside dt{opacity:.6;margin-top:8px}aside dd{margin:0}
 audio{position:sticky;bottom:8px;width:min(500px,100%);margin-top:12px}
 body{min-height:100vh}
 button,.btn{background:var(--btn);border-color:var(--btn);color:#fff}
-#genres button{background:transparent;color:var(--ink)}
-#genres .on{background:var(--on);border-color:var(--on);color:#fff}
 .b{background:none;border:0}
 input[type=range]{accent-color:var(--btn)}
 .player{text-align:center}.player img.big{width:170px;margin:18px auto;box-shadow:0 10px 24px #0006}
 .player input{box-sizing:border-box;width:100%;margin-top:8px}.player .ctl{margin:10px 0}.player .play{width:58px;height:58px;font-size:18px}
 .player iframe{width:100%;height:232px;border:0}
 aside.reader{width:min(640px,100vw);display:flex;flex-direction:column;gap:10px}.reader iframe.pdf{flex:1;width:100%;border:0;background:#fff}
-.flow{height:286px;max-width:760px;margin:10px auto 0;border:12px solid #8a5a33;border-bottom-width:6px;border-radius:6px;
+.flow{position:relative;display:flex;align-items:flex-end;justify-content:safe center;gap:3px;overflow-x:auto;overflow-y:hidden;box-sizing:border-box;padding:0 16px 24px;
+ height:286px;max-width:760px;margin:10px auto 0;border:12px solid #8a5a33;border-bottom-width:6px;border-radius:6px;
  background:linear-gradient(#0000 244px,#c8945f 244px 264px,#a8713f 264px),linear-gradient(90deg,#0006,#0000 12% 88%,#0006),repeating-linear-gradient(90deg,#6f472a 0 58px,#66402600 58px 60px),#5b381f;
  box-shadow:0 8px 16px #0004}
-.flow .b{top:30px}
 .flow{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.hias{flex:0 0 auto;width:54px;height:96px;margin:0 7px;padding:0;border:0;background:none;display:flex;align-items:flex-end;justify-content:center}
+.hias[hidden]{display:none}.hias svg,.hias img{width:100%;max-height:100%;object-fit:contain;object-position:bottom;display:block}
+.lampu svg{filter:drop-shadow(0 0 14px #ffd27a)}.lampu.mati svg{filter:brightness(.6)}
+.atas{max-width:760px;margin:4px auto 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 30px;box-sizing:border-box}
+.atas .hias{margin:0;cursor:pointer}.atas+.flow{margin-top:0}
+.atas .hias{width:46px;height:82px}
+.rak{position:relative;max-width:760px;margin:0 auto}.rak .flow{margin-top:0;padding-left:34px;padding-right:34px}
+.rambat{position:absolute;top:-4px;width:96px;height:190px;pointer-events:none;z-index:1000}.rambat.kiri{left:-6px}.rambat.kanan{right:-6px;transform:scaleX(-1)}
+#q,nav select{background:var(--btn);border-color:var(--btn);color:#fff}#q::placeholder{color:#fffc}nav option{background:var(--btn);color:#fff}
+.atas{padding:0 14px}.atas .hias{flex:0 1 46px;min-width:0}
+.atas+.rak{margin-bottom:12px;transition:filter .5s}.rak .flow{transition:box-shadow .5s;box-shadow:0 0 40px 12px #ffc45c99,inset 0 90px 90px -40px #ffd27a80}
+.atas:has(.lampu.mati)+.rak{filter:brightness(.6)}.atas:has(.lampu.mati)+.rak .flow{box-shadow:0 8px 16px #0004}
+.jam.bunyi svg{animation:goyang .12s linear infinite;transform-origin:50% 90%}@keyframes goyang{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+.atas .hias.jam{flex-basis:72px}
+.salju{animation:turun 3s linear infinite}@keyframes turun{from{transform:translateY(-6px)}to{transform:translateY(14px);opacity:.3}}
+.atas .hias{position:relative;cursor:pointer;color:var(--ink)}.hias svg{transform-origin:50% 100%;transition:transform .3s}
+.balon{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--btn);color:#fff;border-radius:12px;padding:4px 10px;font-size:13px;pointer-events:none;z-index:1500}
+.lompat svg,.lompat img{animation:lompat .45s 2}@keyframes lompat{50%{translate:0 -12px}}
+.kocok svg{animation:goyang .15s linear 8}.kocok .salju{animation-duration:.5s}
+:root.malam{--bg:#14211e;--ink:#e6efec;--line:#2f4a43;--btn:#3f8a7a;color-scheme:dark}:root.siang{--bg:#e9f1ee;--ink:#1f332e;--line:#b9d0c8;--btn:#2f6f62;color-scheme:light}
+.tumblr{position:absolute;left:14px;right:14px;top:10px;height:34px;pointer-events:none;z-index:1001;display:flex;justify-content:space-around;border-radius:0 0 50% 50%/0 0 60% 60%;border-bottom:1.5px solid #2c3b2f}
+.tumblr b{width:7px;height:10px;border-radius:50%;background:var(--w);box-shadow:0 0 10px 3px var(--w);align-self:flex-end;translate:0 6px;animation:kedip 1.8s ease-in-out infinite}
+@keyframes kedip{50%{opacity:.35;box-shadow:0 0 3px 0 var(--w)}}
+.jendela{position:relative;width:170px;height:112px;margin:4px auto 12px;border:7px solid #f4ead8;border-radius:80px 80px 6px 6px;overflow:hidden;box-shadow:0 5px 12px #0004;transition:background 1s}
+.jendela::before,.jendela::after{content:'';position:absolute;background:#f4ead8;z-index:2}.jendela::before{left:50%;top:0;bottom:0;width:4px;margin-left:-2px}.jendela::after{left:0;right:0;top:58%;height:4px}
+.matahari{position:absolute;width:24px;height:24px;border-radius:50%;margin:-12px}
+.awan{position:absolute;width:44px;height:13px;border-radius:20px;background:#fff;top:30px;animation:lewat 22s linear infinite}@keyframes lewat{from{left:-50px}to{left:170px}}
+.bintang{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:kedip 2.4s infinite;--w:#fff}
+.tidur{flex:0 0 auto;width:86px;height:56px;margin-left:10px;padding:0;border:0;background:none;position:relative;color:var(--ink)}.tidur svg{width:100%;height:100%;display:block}
+.tidur .balon{bottom:100%}.ctl button{flex-shrink:0}
+.atas{position:relative;z-index:1100}
+.atas .hias.kucing{flex:0 1 112px;height:82px;align-items:flex-end}.hias.kucing svg{overflow:visible;filter:drop-shadow(0 2px 2px #0005)}
+.kucing .ekor{transform-origin:106px 76px;animation:ekor 2.4s ease-in-out infinite}@keyframes ekor{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(16deg)}}
+.kucing.senang .ekor{animation-duration:.4s}
+.mata{transform-box:fill-box;transform-origin:center;animation:kedipmata 5s infinite}@keyframes kedipmata{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+button:disabled{opacity:.45;cursor:default}aside progress{width:100%;margin-top:10px;accent-color:var(--btn)}
+.merem,.zzz{display:none}.kucing.lelap .mata{display:none}.kucing.lelap .merem{display:inline}
+.kucing.lelap .zzz{display:inline;animation:zzz 3s ease-in-out infinite}@keyframes zzz{0%{opacity:0;translate:0 6px}50%{opacity:1}100%{opacity:0;translate:6px -8px}}
+.kucing.lelap .ekor{animation-duration:7s}
 </style>
 <nav>
  <input id="q" type="search" placeholder="Cari judul, penulis, genre" aria-label="Cari">
+ <select id="genre" aria-label="Genre"><option value="">Semua genre</option></select>
  <select id="year" aria-label="Tahun"><option value="">Semua tahun</option></select>
  <select id="lang" aria-label="Bahasa"><option value="">Semua bahasa</option></select>
 </nav>
 <div id="total"></div>
-<div id="genres"></div>
+<div class="jendela" role="img" aria-label="Jendela langit"></div>
 <main>Memuat…</main>
 <aside hidden></aside>
 <audio></audio>
 <script>
 const $ = s => document.querySelector(s), au = $('audio');
 const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls || ''; if (text) e.textContent = text; return e; };
-let books = [], genre = '', key = '';
+let books = [], key = '';
 const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 let sleep;
 function listen(b) {
@@ -131,10 +169,12 @@ function detail(b) {
   const box = $('aside'), close = el('button', '', 'Tutup'), img = el('img'), info = el('dl'), link = el('a', 'btn', 'Buka di Notion');
   close.onclick = () => box.hidden = true;
   img.src = b.cover; img.alt = ''; img.hidden = !b.cover;
-  for (const [k, v] of [['Penulis', b.author.join(', ')], ['Genre', b.genre.join(', ')], ['Tahun baca', b.year.join(', ')], ['Rating', b.rating], ['Bahasa', b.lang]])
+  const dibaca = b.total ? `${b.read ?? 0} dari ${b.total} halaman (${Math.min(100, Math.round((b.read ?? 0) / b.total * 100))}%)` : '';
+  for (const [k, v] of [['Penulis', b.author.join(', ')], ['Genre', b.genre.join(', ')], ['Jenis', b.type], ['Bahasa', b.lang], ['Status', b.status], ['Progres baca', dibaca], ['Tahun baca', b.year.join(', ')], ['Rating', b.rating], ['Favorit', b.favorite ? '❤️ Ya' : '']])
     if (v) info.append(el('dt', '', k), el('dd', '', String(v)));
   link.href = b.url; link.target = '_blank'; link.rel = 'noopener';
-  box.replaceChildren(close, img, el('h2', '', b.name), info, el('p'), link);
+  const bar = el('progress'); bar.max = b.total || 1; bar.value = b.read ?? 0; bar.hidden = !b.total;
+  box.replaceChildren(close, img, el('h2', '', b.name), info, bar, el('p'), link);
   box.className = ''; box.style.backgroundImage = '';
   if (b.audio) { const h = el('button', '', '🎧 Putar audiobook'); h.onclick = () => listen(b); box.append(el('p'), h); }
   if (/^https:/.test(b.ebook)) { const r = el('button', '', '📖 Baca'); r.onclick = () => read(b); box.append(el('p'), r); }
@@ -149,6 +189,8 @@ function makeBook(b) {
   const e = el('button', 'b'), front = el('i'), spine = el('u', '', b.name);
   e.title = e.ariaLabel = b.name; e.append(spine, front);
   e.style.setProperty('--d', Math.min(80, Math.max(22, b.pages / 7)) + 'px');
+  const acak = [...b.name].reduce((t, c) => (t * 31 + c.charCodeAt(0)) % 997, 7);
+  e.style.setProperty('--h', 178 + acak % 49 + 'px');
   if (b.cover) {
     front.style.backgroundImage = `url("${b.cover}")`;
     const img = new Image();
@@ -167,56 +209,187 @@ function makeBook(b) {
   if (b.spine) { spine.style.background = `url("${b.spine}") center/100% 100%`; spine.textContent = ''; }
   return e;
 }
-function shelf(year, list) {
-  const flow = el('div', 'flow'), ctl = el('div', 'ctl'), title = el('h2'), author = el('p');
-  const prev = el('button', '', '‹'), next = el('button', '', '›'), seek = el('input'), num = el('span');
-  const open = el('button', '', 'Buka catatan'), hear = el('button', '', '🎧 Dengarkan'), baca = el('button', '', '📖 Baca');
-  const els = list.map(makeBook);
-  let i = Math.floor(list.length / 2);
-  const go = k => {
-    i = Math.max(0, Math.min(list.length - 1, k));
-    els.forEach((e, n) => {
-      const d = n - i, x = d ? d * 100 + Math.sign(d) * 75 : 0;
-      e.style.transform = `translateX(${x}px) translateZ(${d ? -60 : 30}px) rotateY(${d ? 55 : 38}deg)`;
-      e.style.zIndex = d ? n + 1 : 999;
-    });
-    const b = list[i];
-    title.textContent = b.name; author.textContent = b.author.join(', ');
-    num.textContent = `${i + 1} / ${list.length}`; seek.value = i;
-  };
-  seek.type = 'range'; seek.min = 0; seek.max = list.length - 1; seek.ariaLabel = 'Geser buku';
-  open.onclick = () => detail(list[i]);
-  prev.onclick = () => go(i - 1); next.onclick = () => go(i + 1);
-  seek.oninput = () => go(+seek.value); hear.onclick = () => list[i].audio ? listen(list[i]) : kosong(list[i], 'Audio');
-  baca.onclick = () => /^https:/.test(list[i].ebook) ? read(list[i]) : kosong(list[i], 'Ebook');
-  let x0 = null;
-  flow.onpointerdown = ev => x0 = ev.clientX;
-  flow.onpointerup = ev => {
-    if (x0 === null) return;
-    const step = Math.round((x0 - ev.clientX) / 40), k = els.indexOf(ev.target);
-    if (step) go(i + step); else if (k >= 0) go(k);
-    x0 = null;
-  };
-  flow.append(...els); ctl.append(prev, seek, next, num, open, hear, baca); go(i);
-  return [el('h3', '', `${year} (${list.length})`), flow, title, author, ctl];
+// foto hiasanmu sendiri (PNG tanpa latar): tempel tautannya di sini, contoh ['https://.../figurku.png']
+const HIASAN_FOTO = [];
+const SVG = isi => `<svg viewBox="0 0 54 96" aria-hidden="true">${isi}</svg>`;
+const LAMPU = SVG('<path d="M22 58h10l3 34H19z" fill="#f4e6cf"/><path d="M3 60C3 22 51 22 51 60z" fill="#ffb454"/><circle cx="18" cy="44" r="4" fill="#fff3d6"/><circle cx="35" cy="50" r="3" fill="#fff3d6"/><rect x="14" y="90" width="26" height="6" rx="3" fill="#c98d5b"/>');
+const KUCING = SVG('<path d="M14 96c-4-30 4-40 13-40s17 10 13 40z" fill="#e9d8c4"/><path d="M12 40l2-20 10 9h6l10-9 2 20c0 24-30 24-30 0z" fill="#e9d8c4"/><circle cx="21" cy="42" r="2.5" fill="#3a2a20"/><circle cx="33" cy="42" r="2.5" fill="#3a2a20"/><path d="M24 49q3 3 6 0" stroke="#3a2a20" fill="none" stroke-width="1.5"/>');
+const TANAMAN = SVG('<path d="M27 70C6 64 6 44 10 40c12 4 17 16 17 30zM27 70c21-6 21-26 17-30-12 4-17 16-17 30zM27 70C17 52 22 34 27 28c5 6 10 24 0 42z" fill="#6f9e6a"/><path d="M13 68h28l-4 28H17z" fill="#c4704f"/>');
+const KELINCI = SVG('<ellipse cx="20" cy="40" rx="6" ry="17" fill="#f6eef0"/><ellipse cx="34" cy="40" rx="6" ry="17" fill="#f6eef0"/><ellipse cx="20" cy="41" rx="2.5" ry="11" fill="#eeb4bd"/><ellipse cx="34" cy="41" rx="2.5" ry="11" fill="#eeb4bd"/><ellipse cx="27" cy="82" rx="14" ry="14" fill="#f6eef0"/><circle cx="27" cy="62" r="15" fill="#f6eef0"/><circle cx="21" cy="61" r="2.3" fill="#3a2a20"/><circle cx="33" cy="61" r="2.3" fill="#3a2a20"/><circle cx="17" cy="67" r="3" fill="#eeb4bd"/><circle cx="37" cy="67" r="3" fill="#eeb4bd"/>');
+const HANTU = SVG('<path d="M11 96V66c0-22 32-22 32 0v30l-5-5-5 5-6-5-6 5-5-5z" fill="#fff" stroke="#c9d3d8"/><circle cx="21" cy="66" r="3" fill="#2b2b33"/><circle cx="33" cy="66" r="3" fill="#2b2b33"/><ellipse cx="27" cy="75" rx="3" ry="4" fill="#2b2b33"/>');
+const KATAK = SVG('<ellipse cx="27" cy="81" rx="22" ry="15" fill="#8cbf6a"/><circle cx="16" cy="67" r="8" fill="#8cbf6a"/><circle cx="38" cy="67" r="8" fill="#8cbf6a"/><circle cx="16" cy="66" r="3" fill="#23301c"/><circle cx="38" cy="66" r="3" fill="#23301c"/><path d="M18 81q9 7 18 0" stroke="#23301c" stroke-width="2" fill="none"/>');
+// daun rambat
+const DAUN = [[14,8,-30],[34,13,25],[55,9,-15],[76,12,35],[12,30,40],[20,52,-35],[10,74,30],[18,98,-40],[11,122,35],[19,146,-30],[13,170,20],[30,30,-50]];
+function rambat(sisi) {
+  const d = el('div', 'rambat ' + sisi);
+  d.innerHTML = '<svg width="96" height="190" viewBox="0 0 96 190" aria-hidden="true"><path d="M92 8C60 18 34 2 16 12s2 40 0 60 -10 34 -2 52 2 34 0 50M16 14q12 6 14 18" stroke="#4f7a45" stroke-width="2" fill="none"/>'
+    + DAUN.map(([x, y, r], n) => `<path d="M0 0C5-9 17-7 19 0 15 8 5 9 0 0z" transform="translate(${x} ${y}) rotate(${r + 40})" fill="${n % 2 ? '#6f9e5c' : '#88b573'}"/>`).join('') + '</svg>';
+  return d;
 }
+const JAM = '<svg viewBox="0 0 76 96" aria-hidden="true"><rect x="30" y="50" width="16" height="6" rx="3" fill="#b85f43"/><rect x="2" y="55" width="72" height="37" rx="10" fill="#d9785a"/><rect x="8" y="61" width="60" height="25" rx="5" fill="#14211e"/><text class="angka" x="38" y="80" text-anchor="middle" font-family="Cambria,Georgia,serif" font-size="18" font-weight="700" fill="#8ff0c4">00:00</text><path d="M12 92h9v4h-9zM55 92h9v4h-9z" fill="#b85f43"/></svg>';
+// jam digital: jam asli, atau hitung mundur waktu baca
+let habis = 0, ctx;
+const dua = n => String(n).padStart(2, '0');
+function bunyi(nada, lama = .14) {
+  try {
+    ctx ??= new AudioContext(); ctx.resume();
+    nada.forEach((hz, n) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + n * lama;
+      o.frequency.value = hz; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + lama);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + lama);
+    });
+  } catch {}
+}
+function bicara(e, teks) {
+  document.querySelectorAll('.balon').forEach(x => x.remove());
+  const b = el('span', 'balon', teks); e.append(b);
+  const r = b.getBoundingClientRect(), geser = Math.max(4 - r.left, 0) + Math.min(document.documentElement.clientWidth - 4 - r.right, 0);
+  b.style.marginLeft = geser + 'px';
+  setTimeout(() => b.remove(), 2500);
+}
+function gerak(e, kelas) { e.classList.remove(kelas); void e.offsetWidth; e.classList.add(kelas); setTimeout(() => e.classList.remove(kelas), 1500); }
+function putar() {
+  const d = new Date();
+  let t = dua(d.getHours()) + ':' + dua(d.getMinutes());
+  if (habis) {
+    const sisa = Math.max(0, Math.ceil((habis - Date.now()) / 1000));
+    t = dua(Math.floor(sisa / 60)) + ':' + dua(sisa % 60);
+    if (!sisa) {
+      habis = 0; bunyi([880, 1175, 880, 1175, 880, 1175], .22);
+      const jam = document.querySelector('.jam');
+      if (jam) { gerak(jam, 'bunyi'); bicara(jam, 'Waktu baca selesai!'); }
+    }
+  }
+  for (const e of document.querySelectorAll('.angka')) e.textContent = t;
+}
+setInterval(putar, 500);
+const BUNGA = SVG('<path d="M27 72V44M19 72l-5-20M35 72l6-18" stroke="#4f7a45" stroke-width="2.5"/>' + [[27, 40, '#f08aa0'], [13, 50, '#f6c453'], [42, 52, '#b79be8']].map(([x, y, c]) => [0, 72, 144, 216, 288].map(r => `<ellipse cx="${x}" cy="${y - 6}" rx="4.5" ry="6.5" fill="${c}" transform="rotate(${r} ${x} ${y})"/>`).join('') + `<circle cx="${x}" cy="${y}" r="3.5" fill="#fff3b0"/>`).join('') + '<path d="M15 70h24l-3 26H18z" fill="#7fb3c8"/>');
+const SALJU = SVG('<circle cx="27" cy="62" r="24" fill="#cfeaf6" stroke="#9cc7da" stroke-width="2"/><path d="M27 48l9 14h-5l8 13H15l8-13h-5z" fill="#4f8a6a"/><path d="M8 75q19-7 38 0-5 11-19 11T8 75z" fill="#fff"/>' + [[15, 50], [22, 42], [38, 46], [42, 62], [13, 64], [33, 55], [20, 58]].map(([x, y], n) => `<circle class="salju" cx="${x}" cy="${y}" r="1.8" fill="#fff" style="animation-delay:-${n * .45}s"/>`).join('') + '<path d="M9 84h36l4 12H5z" fill="#a8713f"/>');
+function hiasan(acak, list) {
+  const tombol = (kelas, gambar, label, aksi) => {
+    const e = el('button', 'hias ' + kelas); e.innerHTML = gambar; e.title = e.ariaLabel = label; e.onclick = () => aksi(e); return e;
+  };
+  const lampu = tombol('lampu', LAMPU, 'Lampu', e => bicara(e, e.classList.toggle('mati') ? 'Lampu mati' : 'Lampu nyala'));
+  const jam = tombol('jam', JAM, 'Timer baca', e => {
+    const menit = [15, 30, 60, 0], n = habis ? (+e.dataset.n || 0) + 1 : 0, m = menit[n % 4];
+    document.querySelectorAll('.jam').forEach(j => j.dataset.n = n % 4);
+    habis = m ? Date.now() + m * 60000 : 0; bunyi([660]); putar(); bicara(e, m ? `Timer baca ${m} menit` : 'Timer dimatikan');
+  });
+  setTimeout(putar);
+  if (HIASAN_FOTO.length) return [lampu, jam, ...HIASAN_FOTO.map(u => tombol('', '', 'Figur', e => { gerak(e, 'lompat'); bicara(e, 'Hai!'); }))
+    .map((e, n) => { const g = el('img'); g.src = HIASAN_FOTO[n]; g.alt = ''; e.append(g); return e; })];
+  return [lampu, jam,
+    tombol('', BUNGA, 'Bunga: ganti warna', e => { e.dataset.w = (+e.dataset.w || 0) + 70; e.firstChild.style.filter = `hue-rotate(${e.dataset.w}deg)`; gerak(e, 'lompat'); bicara(e, 'Ganti warna!'); }),
+    tombol('', KUCING, 'Kucing', e => { bunyi([700, 950, 600], .12); gerak(e, 'lompat'); bicara(e, 'Meong~'); }),
+    tombol('', KELINCI, 'Kelinci: pilihkan buku', e => { gerak(e, 'lompat'); const b = acak(); bicara(e, 'Baca ini: ' + (b.name.length > 24 ? b.name.slice(0, 23) + '…' : b.name)); }),
+    tombol('', SALJU, 'Bola salju: kocok', e => { gerak(e, 'kocok'); bunyi([1320, 1568, 2093], .1); }),
+    tombol('', KATAK, 'Katak: hitung buku', e => { gerak(e, 'lompat'); bunyi([220, 180], .1); bicara(e, `${list.length} buku, ${list.reduce((t, b) => t + b.pages, 0).toLocaleString('id')} halaman`); }),
+    tombol('', HANTU, 'Hantu: mode malam', e => {
+      const c = document.documentElement.classList, gelap = c.contains('malam') || (!c.contains('siang') && matchMedia('(prefers-color-scheme: dark)').matches);
+      c.toggle('malam', !gelap); c.toggle('siang', gelap); bicara(e, gelap ? 'Mode siang' : 'Mode malam');
+    }),
+    tombol('', TANAMAN, 'Tanaman: siram', e => { const n = ((+e.dataset.n || 0) + 1) % 4; e.dataset.n = n; e.firstChild.style.transform = `scale(${1 + n * .15})`; bunyi([500, 620], .08); bicara(e, n ? 'Disiram, tumbuh!' : 'Dipangkas lagi'); })];
+}
+function tumblr() {
+  const t = el('div', 'tumblr'), warna = ['#ffd27a', '#ff9bb0', '#9fd8ff', '#b8f29a'];
+  for (let n = 0; n < 14; n++) { const b = el('b'); b.style.setProperty('--w', warna[n % 4]); b.style.animationDelay = -n * .35 + 's'; t.append(b); }
+  return t;
+}
+// kucing putih di atas rak: ekornya bergoyang, matanya berkedip
+function kucingPutih() {
+  const k = el('button', 'hias kucing'); k.title = k.ariaLabel = 'Elus kucing';
+  const mata = x => `<g class="mata"><path d="M${x - 6} 44q6-7 12 0q-6 6-12 0z" fill="#6db7ea" stroke="#5b6b78" stroke-width=".8"/><ellipse cx="${x}" cy="43.5" rx="1.6" ry="3.6" fill="#17202a"/><circle cx="${x + 1.6}" cy="42" r="1" fill="#fff"/></g>`;
+  k.innerHTML = '<svg viewBox="0 0 130 90" aria-hidden="true"><defs><radialGradient id="bulu" cx=".45" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#f3f1ee"/><stop offset="1" stop-color="#d3cec8"/></radialGradient></defs>'
+    + '<g class="ekor"><path d="M106 76C126 80 122 96 116 108s-4 22 6 24" stroke="#d9d4ce" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M106 76C126 80 122 96 116 108s-4 22 6 24" stroke="#fbfaf8" stroke-width="10" fill="none" stroke-linecap="round"/></g>'
+    + '<path d="M40 88C34 56 62 40 88 46c28 5 36 30 24 42z" fill="url(#bulu)"/><path d="M84 88c-6-22 10-34 25-22" stroke="#d3cec8" stroke-width="1.5" fill="none"/>'
+    + '<path d="M17 38L14 9q14 4 22 18zM59 38l3-29q-14 4-22 18z" fill="url(#bulu)"/><path d="M20 30l-2-15q8 4 12 11zM56 30l2-15q-8 4-12 11z" fill="#f0b9bd"/>'
+    + '<path d="M38 22c20 0 29 14 28 29l4 6-7 1c-4 11-14 16-25 16s-21-5-25-16l-7-1 4-6c-1-15 8-29 28-29z" fill="url(#bulu)"/>'
+    + mata(26) + mata(50) + '<path class="merem" d="M20 44q6 5 12 0M44 44q6 5 12 0" stroke="#5b6b78" stroke-width="1.6" fill="none" stroke-linecap="round"/><text class="zzz" x="66" y="20" fill="#6b7fd1" font-size="15" font-weight="700">z z z</text>'
+    + '<path d="M35 53h6l-3 4z" fill="#e7969d"/><path d="M38 57q-2 5-7 3M38 57q2 5 7 3" stroke="#9a8a86" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
+    + '<path d="M27 57L4 53M27 61L5 64M49 57l23-4M49 61l22 3" stroke="#bdb6af" stroke-width=".8"/>'
+    + '<ellipse cx="42" cy="85" rx="12" ry="6.5" fill="#fbfaf8" stroke="#d3cec8"/><ellipse cx="68" cy="85" rx="12" ry="6.5" fill="#fbfaf8" stroke="#d3cec8"/><path d="M38 86v4M45 86v4M64 86v4M71 86v4" stroke="#d3cec8"/></svg>';
+  k.onclick = () => { const lelap = k.classList.contains('lelap'); bunyi(lelap ? [200, 180] : [520, 420, 520, 420], lelap ? .25 : .09); if (!lelap) gerak(k, 'senang'); bicara(k, lelap ? 'Sstt… lagi tidur' : 'Purrr~'); };
+  return k;
+}
+// figur tambahan untuk rak paling atas
+function figurBaru(tahun) {
+  const buat = (gambar, label, aksi) => {
+    const e = el('button', 'hias'); e.innerHTML = SVG(gambar); e.title = e.ariaLabel = label; e.onclick = () => { gerak(e, 'lompat'); aksi(e); }; return e;
+  };
+  return [
+    buat('<ellipse cx="29" cy="80" rx="23" ry="15" fill="#b07d4f"/><rect x="5" y="52" width="32" height="30" rx="13" fill="#bd8a5a"/><ellipse cx="11" cy="52" rx="4" ry="5" fill="#8a5f3b"/><ellipse cx="31" cy="52" rx="4" ry="5" fill="#8a5f3b"/><path d="M11 63h7M25 63h7" stroke="#2e1d10" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="21" cy="73" rx="10" ry="7" fill="#9a6b43"/><circle cx="17" cy="72" r="1.5" fill="#2e1d10"/><circle cx="25" cy="72" r="1.5" fill="#2e1d10"/><circle cx="21" cy="45" r="7" fill="#ff9f2e"/><path d="M21 39q5-5 9-2-4 5-9 2z" fill="#5c8f4a"/>', 'Kapibara', e => { bunyi([300, 360], .1); bicara(e, 'Santai, baca pelan-pelan'); }),
+    buat('<ellipse cx="27" cy="72" rx="18" ry="23" fill="#2f3b52"/><ellipse cx="27" cy="77" rx="12" ry="17" fill="#fff"/><circle cx="20" cy="62" r="6" fill="#fff"/><circle cx="34" cy="62" r="6" fill="#fff"/><circle cx="21" cy="62" r="2.5" fill="#14181f"/><circle cx="33" cy="62" r="2.5" fill="#14181f"/><path d="M22 68h10l-5 6z" fill="#ffac33"/><path d="M11 70q-9 10-5 16 6-3 8-10zM43 70q9 10 5 16-6-3-8-10z" fill="#2f3b52"/><ellipse cx="19" cy="94" rx="7" ry="2.5" fill="#ffac33"/><ellipse cx="35" cy="94" rx="7" ry="2.5" fill="#ffac33"/>', 'Penguin', e => {
+      const hari = Math.ceil((new Date(+tahun, 0, 1) - Date.now()) / 864e5);
+      bunyi([900, 700], .1); bicara(e, hari > 0 ? `${hari} hari lagi ke ${tahun}!` : 'Selamat membaca!');
+    })
+  ];
+}
+// jendela: warna langit dan posisi matahari/bulan mengikuti jam perangkat
+function langit() {
+  const d = new Date(), jam = d.getHours() + d.getMinutes() / 60, siang = jam >= 6 && jam < 18;
+  const warna = jam < 5 || jam >= 19 ? ['#0d1530', '#2a3a6b'] : jam < 7 ? ['#8fa8e0', '#ffc59b'] : jam < 15 ? ['#6fbdf0', '#cfeeff'] : jam < 17.5 ? ['#7fb4e8', '#ffe2a8'] : ['#6b5b9a', '#ff9a6b'];
+  const w = $('.jendela'), maju = ((jam - 6 + 24) % 12) / 12, benda = el('i', 'matahari');
+  w.style.background = `linear-gradient(${warna})`;
+  benda.style.left = 12 + maju * 132 + 'px'; benda.style.top = 80 - Math.sin(maju * Math.PI) * 58 + 'px';
+  if (siang) { benda.style.background = '#ffd84a'; benda.style.boxShadow = '0 0 18px 6px #ffe58a'; }
+  else benda.style.boxShadow = 'inset -8px 3px 0 #f4f1d8';
+  const hias = siang ? [el('i', 'awan')] : [[20, 20], [55, 50], [110, 15], [135, 45], [80, 30]].map(([x, y], n) => { const b = el('i', 'bintang'); b.style.cssText += `left:${x}px;top:${y}px;animation-delay:-${n * .5}s`; return b; });
+  w.replaceChildren(benda, ...hias);
+  document.querySelector('.kucing')?.classList.toggle('lelap', !siang);
+}
+langit(); setInterval(langit, 60000);
+function shelf(year, list) {
+  const flow = el('div', 'flow'), ctl = el('div', 'ctl'), title = el('h2'), author = el('p', '', 'Klik buku untuk melihat sampulnya');
+  const open = el('button', '', 'Buka catatan'), hear = el('button', '', '🎧 Dengarkan'), baca = el('button', '', '📖 Baca');
+  const prev = el('button', '', '‹'), next = el('button', '', '›'), seek = el('input'), num = el('span'), geser = el('div', 'ctl');
+  seek.type = 'range'; seek.min = 0; seek.max = list.length - 1; seek.ariaLabel = 'Geser buku';
+  const els = list.map(makeBook);
+  let i = -1;
+  const go = k => {
+    i = k;
+    els.forEach((e, n) => { e.classList.toggle('on', n === i); e.ariaExpanded = n === i; });
+    const b = list[i];
+    title.textContent = b ? b.name : '';
+    author.textContent = b ? b.author.join(', ') : 'Klik buku untuk melihat sampulnya';
+    for (const t of [open, hear, baca]) t.disabled = !b;
+    seek.value = Math.max(0, i); num.textContent = `${b ? i + 1 : '–'} / ${list.length}`;
+    if (b) setTimeout(() => flow.scrollTo({ left: els[i].offsetLeft - flow.clientWidth / 2 + 73, behavior: 'smooth' }), 360);
+  };
+  els.forEach((e, n) => e.onclick = () => { const k = i === n ? -1 : n; tutupSemua(); go(k); });
+  flow.tutup = () => go(-1);
+  const pilih = k => { tutupSemua(); go(Math.max(0, Math.min(list.length - 1, k))); };
+  prev.onclick = () => pilih(i < 0 ? 0 : i - 1); next.onclick = () => pilih(i + 1);
+  seek.oninput = () => pilih(+seek.value);
+  open.onclick = () => detail(list[i]);
+  hear.onclick = () => list[i].audio ? listen(list[i]) : kosong(list[i], 'Audio');
+  baca.onclick = () => /^https:/.test(list[i].ebook) ? read(list[i]) : kosong(list[i], 'Ebook');
+  const atas = el('div', 'atas'), rak = el('div', 'rak'); atas.append(...hiasan(() => { const n = (i + 1 + Math.floor(Math.random() * Math.max(1, list.length - 1))) % list.length; pilih(n); return list[n]; }, list));
+  flow.append(...els); rak.append(flow, rambat('kiri'), rambat('kanan'), tumblr()); geser.append(prev, seek, next, num); ctl.append(open, hear, baca); go(-1);
+  return [el('h3', '', `${year} (${list.length})`), atas, rak, geser, title, author, ctl];
+}
+const tutupSemua = () => document.querySelectorAll('.flow').forEach(f => f.tutup());
+// klik di luar rak: buku kembali rapi
+document.addEventListener('click', e => { if (!e.target.closest('.flow, .atas, .ctl, aside')) tutupSemua(); });
 function render() {
-  const q = $('#q').value.toLowerCase(), y = $('#year').value, groups = {};
+  const q = $('#q').value.toLowerCase(), genre = $('#genre').value, y = $('#year').value, groups = {};
   const hit = books.filter(b => `${b.name} ${b.author} ${b.genre}`.toLowerCase().includes(q) && (!genre || b.genre.includes(genre)) && (!y || b.year.includes(y)) && (!$('#lang').value || b.lang === $('#lang').value));
   for (const b of hit) for (const t of b.year.length ? b.year : ['Belum ada tahun']) if (!y || t === y) (groups[t] ??= []).push(b);
   const out = Object.keys(groups).sort().reverse().flatMap(t => shelf(t, groups[t]));
   $('main').replaceChildren(...out.length ? out : [el('p', '', 'Tidak ada buku')]);
+  const atas = $('main .atas');
+  if (atas) {
+    atas.querySelectorAll('[aria-label="Kucing"], [aria-label^="Tanaman"], [aria-label^="Bunga"], [aria-label^="Bola salju"]').forEach(x => x.remove());
+    atas.children[1]?.after(kucingPutih());
+    langit();
+    atas.append(...figurBaru(Object.keys(groups).sort().reverse()[0]));
+  }
   const all = [...new Set(books.flatMap(b => b.genre))].sort();
   $('#total').textContent = `${hit.length} dari ${books.length} buku · ${all.length} genre`;
-  $('#genres').replaceChildren(...all.map(g => {
-    const e = el('button', genre === g ? 'on' : '', `${g} ${books.filter(b => b.genre.includes(g)).length}`);
-    e.onclick = () => { genre = genre === g ? '' : g; render(); };
-    return e;
-  }));
 }
-$('#q').oninput = $('#year').onchange = $('#lang').onchange = render;
+$('#q').oninput = $('#genre').onchange = $('#year').onchange = $('#lang').onchange = render;
 fetch('books.json', { cache: 'no-store' }).then(r => r.json()).then(data => {
   books = data.sort((a, b) => a.name.localeCompare(b.name));
+  for (const g of [...new Set(books.flatMap(b => b.genre))].sort()) $('#genre').add(new Option(`${g} (${books.filter(b => b.genre.includes(g)).length})`, g));
   for (const y of [...new Set(books.flatMap(b => b.year))].sort()) $('#year').add(new Option(y));
   for (const l of [...new Set(books.map(b => b.lang).filter(Boolean))].sort()) $('#lang').add(new Option(l));
   render();
