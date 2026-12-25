@@ -142,7 +142,7 @@ function detail(b) {
 }
 onkeydown = e => { if (e.key === 'Escape') $('aside').hidden = true; };
 // warna punggung pilihan sendiri: 'Judul': '#warna'
-const WARNA = { 'Platina Data': '#000', 'Second Sister': '#000', 'Ronggeng Dukuh Paruk': '#b3201b' };
+const WARNA = { 'and Punishment': '#000', 'Black Showman': '#3b3552', 'Laut Bercerita': '#2d5a86', 'Platina Data': '#000', 'Second Sister': '#000', 'Ronggeng Dukuh Paruk': '#b3201b' };
 const warnaUntuk = n => Object.entries(WARNA).find(([k]) => n.toLowerCase().includes(k.toLowerCase()))?.[1];
 function makeBook(b) {
   const pilihan = warnaUntuk(b.name.replace(/\s+/g, ' '));
@@ -164,6 +164,7 @@ function makeBook(b) {
     img.src = b.cover;
   } else front.textContent = b.name;
   if (pilihan) { spine.style.backgroundColor = pilihan; spine.style.color = '#fff'; }
+  if (b.name.includes('and Punishment')) { front.style.backgroundSize = '110% 104%'; front.style.borderLeft = '4px solid #000'; front.style.boxSizing = 'border-box'; }
   if (b.spine) { spine.style.background = `url("${b.spine}") center/100% 100%`; spine.textContent = ''; }
   return e;
 }
