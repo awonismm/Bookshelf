@@ -268,6 +268,11 @@ body{background:radial-gradient(#f2d98c 1px,#0000 2px) 0 0/47px 53px,radial-grad
 .sulur.atas-kanan{right:-8px;top:30px;transform:scaleX(-1)}
 .sulur.atas-tengah{width:92px;top:4px}.sulur.kiri2{left:12%;transform:rotate(-76deg)}.sulur.kanan2{right:12%;transform:scaleX(-1) rotate(-76deg)}
 .sulur.bawah-kiri{left:-10px;bottom:-14px;width:84px}.sulur.tengah-kiri{left:-10px;top:36%;width:58px}.sulur.tengah-kanan{right:-10px;top:24%;width:58px;transform:scaleX(-1)}
+/* dinding ungu dipangkas, sisa sedikit di kanan-kiri */
+:root,:root.hangat,:root.gelap{color-scheme:normal}
+.atas,.rak{max-width:760px;width:100%}
+html{background:linear-gradient(#0000,#0000)}
+body{max-width:796px;margin:0 auto;padding:8px 18px;border-radius:14px}
 </style>
 <nav>
  <input id="q" type="search" placeholder="Cari judul, penulis, genre" aria-label="Cari">
@@ -424,11 +429,14 @@ function render() {
   // diletakkan di sela buku (posisi), atau dengan jarak tak beraturan di tingkat yang lengang
   const taruh = (h, n, posisi, jarak = '6px') => { const br = semua[n % semua.length], o = bungkus(h, 'ornamen'); o.style.marginLeft = jarak; br.insertBefore(o, br.querySelectorAll(':scope > :not(.ornamen)')[posisi] || null); };
   const diAtas = (h, n) => { const t = semua[n % semua.length].querySelector('.tumpuk'); if (t) t.append(bungkus(h, 'di-atas')); else taruh(h, n, 99, '7%'); };
-  taruh(vas, 0, 99, '5%'); taruh(bola, 0, 2, '8px'); diAtas(ramuan, 0);
+  taruh(vas, 0, 99, '5%'); diAtas(ramuan, 0);
   taruh(globe, 1, 2); taruh(teleskop, 1, 99, '16%'); diAtas(lilin, 1);
   taruh(gramofon, 2, 1, '13%'); taruh(kelinci, 2, 99, '2px'); taruh(jam, 2, 99, '28%');
   taruh(pasir, 3, 0, '34%'); taruh(hantu, 3, 99, '22%');
   taruh(lampu, 0, 99, 'auto'); // lampu selalu di pojok kanan
+  // bola ramalan tepat setelah Platina Data
+  const platina = [...lemari.querySelectorAll('.b')].find(e => e.textContent.includes('Platina Data'));
+  if (platina) { const o = bungkus(bola, 'ornamen'); o.style.marginLeft = '6px'; (platina.closest('.tumpuk') || platina).after(o); } else taruh(bola, 0, 2, '8px');
   const pintu = c => { const p = tombol('', () => { bunyi([180, 140], .08); aturKaca(true); }, 'Buka pintu kaca'); p.className = 'pintu ' + c; return p; };
   rak.append(lemari, el('div', 'tiang ki'), el('div', 'tiang ka'), pintu('ki'), pintu('ka'), sulur('kanan'), sulur('bawah-kiri'), sulur('tengah-kiri'), sulur('tengah-kanan'));
   
