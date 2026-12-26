@@ -3,82 +3,148 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rak Buku</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital@0;1&family=IM+Fell+English:ital@0;1&display=swap">
 <style>
-:root{--bg:#e9f1ee;--ink:#1f332e;--line:#b9d0c8;--btn:#2f6f62;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#14211e;--ink:#e6efec;--line:#2f4a43;--btn:#3f8a7a}}
-body{margin:0;padding:14px;background:var(--bg);color:var(--ink);font:15px/1.4 Cambria,Georgia,serif;text-align:center}
+:root{--bg:#e8dcc3;--bg2:#d9c7a3;--ink:#3b2a1a;--kuning:#c9a24b;--line:#a98a55;--btn:#6b3a22;color-scheme:light}
+:root.malam{--bg:#1f1710;--bg2:#150f0a;--ink:#ead9b8;--line:#6d5530;--btn:#8a5a2b;color-scheme:dark}
+html{background:var(--bg2)}
+body{margin:0;padding:14px;min-height:100vh;box-sizing:border-box;overflow-x:hidden;color:var(--ink);font:15px/1.4 'IM Fell English','EB Garamond',Cambria,Georgia,serif;text-align:center;
+ background:radial-gradient(ellipse at 50% 20%,#0000 40%,#3b1f0a44),radial-gradient(circle at 50% 50%,#8a6a3a22 2px,#0000 3px) 0 0/26px 26px,radial-gradient(circle,#8a6a3a18 6px,#0000 7px) 13px 13px/26px 26px,linear-gradient(var(--bg),var(--bg2));transition:color .5s}
 nav,.ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
-input,select,button,.btn{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:5px 12px;text-decoration:none;cursor:pointer}
-#total{margin:8px 0;opacity:.65}
-.b{position:relative;flex:0 0 var(--d);height:var(--h);padding:0;border:0;background:none;perspective:900px;transition:flex-basis .7s cubic-bezier(.3,.8,.3,1),height .7s,margin .7s}
-.k{position:absolute;top:0;left:0;width:var(--d);height:100%;transform-style:preserve-3d;transform-origin:left center;transition:transform .7s cubic-bezier(.3,.8,.3,1);pointer-events:none}
-.b i,.b u{position:absolute;top:0;height:100%;background:#777 center/cover;color:#fff;font:600 13px Cambria,Georgia,serif;font-style:normal;text-decoration:none;backface-visibility:hidden}
-.b i{left:var(--d);width:146px;display:flex;align-items:center;justify-content:center;overflow:hidden;transform-origin:left center;transform:rotateY(90deg);box-shadow:inset 10px 0 10px -6px #0007}
-.b u{left:0;width:var(--d);writing-mode:vertical-rl;box-sizing:border-box;padding:6px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:var(--d);box-shadow:inset 0 0 10px #0008}
-.kertas{position:absolute;left:0;top:0;width:var(--d);height:146px;transform-origin:top;transform:rotateX(-90deg);background:repeating-linear-gradient(90deg,#f4ecd8 0 2px,#d8ccb0 2px 3px)}
-.b.on{flex-basis:calc(145px + var(--d) * .34);height:220px;margin:0 8px;z-index:2}
-.b.on .k{transform:translate3d(8px,-14px,0) rotateX(-7deg) rotateY(-70deg)}
-.b:not(.on):hover .k{transform:translateY(-6px)}
-@media(prefers-reduced-motion:reduce){.b,.k{transition:none}}
-.b:focus{outline:0}.b:focus-visible{outline:2px solid #fff}
-h2{font-size:17px;margin:6px 0 0}p{margin:2px 0 10px;opacity:.65}
-h3{margin:18px 0 0;font-size:16px;border-top:1px solid var(--line);padding-top:12px}
-.ctl input{width:min(220px,40vw)}.flow+.ctl{margin-top:10px}[hidden]{display:none!important}
-aside{position:fixed;top:0;right:0;bottom:0;width:min(300px,85vw);box-sizing:border-box;padding:16px;overflow:auto;background:var(--bg);border-left:1px solid var(--line);box-shadow:-8px 0 20px #0002;text-align:left;z-index:2000}
-aside img{display:block;width:120px;margin:12px 0}aside dt{opacity:.6;margin-top:8px}aside dd{margin:0}
-audio{position:sticky;bottom:8px;width:min(500px,100%);margin-top:12px}
-body{min-height:100vh}
-button,.btn{background:var(--btn);border-color:var(--btn);color:#fff}
-.b{background:none;border:0}
-input[type=range]{accent-color:var(--btn)}
-.player{text-align:center}.player img.big{width:170px;margin:18px auto;box-shadow:0 10px 24px #0006}
-.player input{box-sizing:border-box;width:100%;margin-top:8px}.player .ctl{margin:10px 0}.player .play{width:58px;height:58px;font-size:18px}
-.player iframe{width:100%;height:232px;border:0}
-aside.reader{width:min(640px,100vw);display:flex;flex-direction:column;gap:10px}.reader iframe.pdf{flex:1;width:100%;border:0;background:#fff}
-.flow{position:relative;display:flex;align-items:flex-end;justify-content:safe center;gap:3px;overflow-x:auto;overflow-y:hidden;box-sizing:border-box;padding:0 16px 24px;
- height:286px;max-width:760px;margin:10px auto 0;border:12px solid #8a5a33;border-bottom-width:6px;border-radius:6px;
- background:linear-gradient(#0000 244px,#c8945f 244px 264px,#a8713f 264px),linear-gradient(90deg,#0006,#0000 12% 88%,#0006),repeating-linear-gradient(90deg,#6f472a 0 58px,#66402600 58px 60px),#5b381f;
- box-shadow:0 8px 16px #0004}
-.flow{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-.hias{flex:0 0 auto;width:54px;height:96px;margin:0 7px;padding:0;border:0;background:none;display:flex;align-items:flex-end;justify-content:center}
-.hias[hidden]{display:none}.hias svg,.hias img{width:100%;max-height:100%;object-fit:contain;object-position:bottom;display:block}
-.lampu svg{filter:drop-shadow(0 0 14px #ffd27a)}.lampu.mati svg{filter:brightness(.6)}
-.atas{max-width:760px;margin:4px auto 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 30px;box-sizing:border-box}
-.atas .hias{margin:0;cursor:pointer}.atas+.flow{margin-top:0}
-.atas .hias{width:46px;height:82px}
-.rak{position:relative;max-width:760px;margin:0 auto}.rak .flow{margin-top:0;padding-left:34px;padding-right:34px}
-.rambat{position:absolute;top:-4px;width:96px;height:190px;pointer-events:none;z-index:1000}.rambat.kiri{left:-6px}.rambat.kanan{right:-6px;transform:scaleX(-1)}
-#q,nav select{background:var(--btn);border-color:var(--btn);color:#fff}#q::placeholder{color:#fffc}nav option{background:var(--btn);color:#fff}
-.atas{padding:0 14px}.atas .hias{flex:0 1 46px;min-width:0}
-.atas+.rak{margin-bottom:12px;transition:filter .5s}.rak .flow{transition:box-shadow .5s;box-shadow:0 0 40px 12px #ffc45c99,inset 0 90px 90px -40px #ffd27a80}
-.atas:has(.lampu.mati)+.rak{filter:brightness(.6)}.atas:has(.lampu.mati)+.rak .flow{box-shadow:0 8px 16px #0004}
-.jam.bunyi svg{animation:goyang .12s linear infinite;transform-origin:50% 90%}@keyframes goyang{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
-.atas .hias.jam{flex-basis:72px}
-.salju{animation:turun 3s linear infinite}@keyframes turun{from{transform:translateY(-6px)}to{transform:translateY(14px);opacity:.3}}
-.atas .hias{position:relative;cursor:pointer;color:var(--ink)}.hias svg{transform-origin:50% 100%;transition:transform .3s}
-.balon{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--btn);color:#fff;border-radius:12px;padding:4px 10px;font-size:13px;pointer-events:none;z-index:1500}
-.lompat svg,.lompat img{animation:lompat .45s 2}@keyframes lompat{50%{translate:0 -12px}}
-.kocok svg{animation:goyang .15s linear 8}.kocok .salju{animation-duration:.5s}
-:root.malam{--bg:#14211e;--ink:#e6efec;--line:#2f4a43;--btn:#3f8a7a;color-scheme:dark}:root.siang{--bg:#e9f1ee;--ink:#1f332e;--line:#b9d0c8;--btn:#2f6f62;color-scheme:light}
-.tumblr{position:absolute;left:14px;right:14px;top:10px;height:34px;pointer-events:none;z-index:1001;display:flex;justify-content:space-around;border-radius:0 0 50% 50%/0 0 60% 60%;border-bottom:1.5px solid #2c3b2f}
-.tumblr b{width:7px;height:10px;border-radius:50%;background:var(--w);box-shadow:0 0 10px 3px var(--w);align-self:flex-end;translate:0 6px;animation:kedip 1.8s ease-in-out infinite}
-@keyframes kedip{50%{opacity:.35;box-shadow:0 0 3px 0 var(--w)}}
-.jendela{position:relative;width:170px;height:112px;margin:4px auto 12px;border:7px solid #f4ead8;border-radius:80px 80px 6px 6px;overflow:hidden;box-shadow:0 5px 12px #0004;transition:background 1s}
-.jendela::before,.jendela::after{content:'';position:absolute;background:#f4ead8;z-index:2}.jendela::before{left:50%;top:0;bottom:0;width:4px;margin-left:-2px}.jendela::after{left:0;right:0;top:58%;height:4px}
-.matahari{position:absolute;width:24px;height:24px;border-radius:50%;margin:-12px}
-.awan{position:absolute;width:44px;height:13px;border-radius:20px;background:#fff;top:30px;animation:lewat 22s linear infinite}@keyframes lewat{from{left:-50px}to{left:170px}}
-.bintang{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:kedip 2.4s infinite;--w:#fff}
-.tidur{flex:0 0 auto;width:86px;height:56px;margin-left:10px;padding:0;border:0;background:none;position:relative;color:var(--ink)}.tidur svg{width:100%;height:100%;display:block}
-.tidur .balon{bottom:100%}.ctl button{flex-shrink:0}
-.atas{position:relative;z-index:1100}
-.atas .hias.kucing{flex:0 1 112px;height:82px;align-items:flex-end}.hias.kucing svg{overflow:visible;filter:drop-shadow(0 2px 2px #0005)}
+input,select,button,.btn{font:inherit;color:#fbefd2;background:var(--btn);border:1px solid var(--kuning);border-radius:4px;padding:5px 12px;text-decoration:none;cursor:pointer;box-shadow:inset 0 0 0 1px #0004,0 1px 3px #0004}
+#q::placeholder{color:#fbefd2bb}option{background:var(--btn)}button:disabled{opacity:.45}
+input[type=range]{accent-color:var(--kuning);background:none;border:0;box-shadow:none;padding:0}
+h2,h3,p{margin:0}[hidden]{display:none!important}
+#total{margin:6px 0 0;opacity:.7;font-style:italic}
+/* lukisan penulis */
+.lukisan{display:block;margin:10px auto 6px;padding:9px;width:150px;border:0;border-radius:3px;background:linear-gradient(135deg,#f3dc95,#8c6a25 28%,#e8c86f 50%,#7a5a1c 72%,#d9b75c);box-shadow:0 8px 18px #0006,inset 0 0 0 2px #5a4214}
+.lukisan .kanvas{display:block;height:166px;background:radial-gradient(circle at 50% 35%,#6a5236,#241a10);border:3px solid #3a2a12;position:relative;overflow:hidden;color:#e9d7ac}
+.lukisan img{width:100%;height:100%;object-fit:cover;display:block;filter:sepia(.35) contrast(1.05)}
+.lukisan .mono{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;font-size:13px}
+.lukisan .mono b{font-size:52px;line-height:1;font-weight:400;border:1px solid #c9a24b;border-radius:50%;width:74px;height:74px;display:flex;align-items:center;justify-content:center}
+.lukisan small{display:block;margin-top:6px;font-size:12px;color:#2b1d0a;font-weight:700;line-height:1.2}
+.lukisan.ganti{animation:ganti .5s}@keyframes ganti{0%{transform:rotate(-3deg);filter:brightness(.6)}60%{transform:rotate(1.5deg)}}
+/* figur di atas rak */
+.atas{position:relative;z-index:1100;max-width:760px;margin:4px auto 0;display:flex;justify-content:space-between;align-items:flex-end;gap:4px;padding:0 14px;box-sizing:border-box}
+.hias{position:relative;flex:0 1 50px;min-width:0;height:92px;padding:0;border:0;background:none;box-shadow:none;display:flex;align-items:flex-end;justify-content:center;color:var(--ink)}
+.hias svg{width:100%;max-height:100%;display:block;overflow:visible;transform-origin:50% 100%;filter:drop-shadow(0 2px 2px #0006)}
+.hias.lampu{flex-basis:82px}.hias.vas{flex-basis:66px;height:104px}.hias.jam{flex-basis:92px}.hias.kucing{flex-basis:112px;height:82px}
+.lampu svg{filter:drop-shadow(0 4px 12px #ffd27a)}.lampu .cahaya{opacity:.75}.lampu.mati svg{filter:brightness(.65)}.lampu.mati .cahaya{opacity:0}
 .kucing .ekor{transform-origin:106px 76px;animation:ekor 2.4s ease-in-out infinite}@keyframes ekor{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(16deg)}}
 .kucing.senang .ekor{animation-duration:.4s}
 .mata{transform-box:fill-box;transform-origin:center;animation:kedipmata 5s infinite}@keyframes kedipmata{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
-button:disabled{opacity:.45;cursor:default}aside progress{width:100%;margin-top:10px;accent-color:var(--btn)}
 .merem,.zzz{display:none}.kucing.lelap .mata{display:none}.kucing.lelap .merem{display:inline}
-.kucing.lelap .zzz{display:inline;animation:zzz 3s ease-in-out infinite}@keyframes zzz{0%{opacity:0;translate:0 6px}50%{opacity:1}100%{opacity:0;translate:6px -8px}}
-.kucing.lelap .ekor{animation-duration:7s}
+.kucing.lelap .zzz{display:inline;animation:zzz 3s ease-in-out infinite}@keyframes zzz{0%{opacity:0}50%{opacity:1}100%{opacity:0;translate:6px -8px}}
+.bunga{animation:mekar .5s}@keyframes mekar{from{opacity:0}}
+.lompat svg{animation:lompat .45s 2}@keyframes lompat{50%{translate:0 -12px}}
+.jam.bunyi svg{animation:getar .12s linear 12}@keyframes getar{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.balon{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--btn);color:#fbefd2;border:1px solid var(--kuning);border-radius:10px;padding:3px 10px;font-size:13px;pointer-events:none;z-index:1500}
+/* lemari */
+.rak{position:relative;max-width:760px;margin:0 auto}
+.lemari{position:relative;border:14px solid #4a2a15;border-image:linear-gradient(135deg,#7a4a26,#3a1f0e 40%,#6b3f1f 70%,#341b0b) 14;background:#2e1a0d;box-shadow:0 14px 30px #0007;transition:filter .5s}
+.rak.mati .lemari{filter:brightness(.6)}
+.tingkat{position:relative;border-bottom:14px solid #6d4122;background:linear-gradient(#000a,#0000 32%),repeating-linear-gradient(90deg,#46281400 0 52px,#0002 52px 54px),repeating-linear-gradient(92deg,#46281a 0 7px,#3f2314 7px 13px,#492a18 13px 22px)}
+.tingkat:last-child{border-bottom-width:6px}
+.baris{display:flex;align-items:flex-end;justify-content:safe center;gap:3px;height:190px;padding:0 18px;overflow-x:auto;overflow-y:hidden;box-sizing:border-box;scrollbar-width:thin;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.label{position:absolute;left:8px;bottom:-14px;z-index:5;background:linear-gradient(#f0dca0,#b48f44);color:#2f1f08;font-weight:700;font-size:11px;line-height:14px;letter-spacing:.08em;padding:0 10px;border-radius:2px;box-shadow:0 1px 3px #0008}
+.pintu{position:absolute;top:14px;bottom:14px;width:calc(50% - 14px);box-sizing:border-box;z-index:900;padding:0;border-radius:2px;border:7px solid #5b3418;outline:1px solid #c9a24b;outline-offset:-8px;
+ background:linear-gradient(115deg,#fff0 30%,#ffffff2e 38%,#fff0 46%,#fff0 60%,#ffffff18 66%,#fff0 72%),#bfe0d81a;box-shadow:inset 0 0 30px #fff2;transition:transform .9s cubic-bezier(.4,.1,.2,1),opacity .9s}
+.pintu.ki{left:14px;transform-origin:left center}.pintu.ka{right:14px;transform-origin:right center}
+.pintu::after{content:'';position:absolute;top:50%;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff1b8,#8c6a25)}
+.pintu.ki::after{right:7px}.pintu.ka::after{left:7px}
+.rak{perspective:1600px}.rak.buka .pintu{opacity:.12;pointer-events:none}.rak.buka .pintu.ki{transform:rotateY(-108deg)}.rak.buka .pintu.ka{transform:rotateY(108deg)}
+.tumblr{position:absolute;left:18px;right:18px;top:16px;height:30px;pointer-events:none;z-index:6;display:flex;justify-content:space-around;border-radius:0 0 50% 50%/0 0 60% 60%;border-bottom:1.5px solid #20281c}
+.tumblr b{width:6px;height:9px;border-radius:50%;background:var(--w);box-shadow:0 0 10px 3px var(--w);align-self:flex-end;translate:0 6px;animation:kedip 1.8s ease-in-out infinite}
+@keyframes kedip{50%{opacity:.35;box-shadow:0 0 3px 0 var(--w)}}
+.rambat{position:absolute;top:-4px;width:96px;height:190px;pointer-events:none;z-index:1000}.rambat.kiri{left:-6px}.rambat.kanan{right:-6px;transform:scaleX(-1)}
+.rambat svg{transform-origin:100% 0;overflow:visible}.rambat path{pointer-events:visiblePainted;cursor:pointer}
+.rambat.goyang svg{animation:ayun 1.6s ease-in-out}@keyframes ayun{15%{transform:rotate(9deg)}35%{transform:rotate(-7deg)}55%{transform:rotate(5deg)}75%{transform:rotate(-3deg)}}
+/* buku di rak */
+.b{position:relative;flex:0 0 var(--d);height:var(--h);padding:0;border:0;background:none;box-shadow:none;perspective:900px;transition:flex-basis .7s cubic-bezier(.3,.8,.3,1),margin .7s}
+.k{position:absolute;top:0;left:0;width:var(--d);height:100%;transform-style:preserve-3d;transform-origin:left center;transition:transform .7s cubic-bezier(.3,.8,.3,1);pointer-events:none}
+.b i,.b u{position:absolute;top:0;height:100%;background:#777 center/cover;color:#fff;font-style:normal;text-decoration:none;backface-visibility:hidden}
+.b i{left:var(--d);width:104px;display:flex;align-items:center;justify-content:center;overflow:hidden;transform-origin:left center;transform:rotateY(90deg);box-shadow:inset 10px 0 10px -6px #0007}
+.b u{left:0;width:var(--d);writing-mode:vertical-rl;box-sizing:border-box;padding:12px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:var(--d);font-weight:700;font-size:11.5px;box-shadow:inset 0 0 10px #0009}
+.b u::before,.b u::after{content:'';position:absolute;left:0;right:0;height:3px;border-block:1px solid #e3c476;opacity:.8}.b u::before{top:5px}.b u::after{bottom:5px}
+.kertas{position:absolute;left:0;top:0;width:var(--d);height:104px;transform-origin:top;transform:rotateX(-90deg);background:repeating-linear-gradient(90deg,#f4ecd8 0 2px,#d8ccb0 2px 3px)}
+.b.on{flex-basis:calc(104px + var(--d) * .34);margin:0 8px;z-index:2}.b.on .k{transform:translate3d(8px,-14px,0) rotateX(-7deg) rotateY(-70deg)}
+.b:not(.on):hover .k{transform:translateY(-6px)}
+.muka{position:relative;flex:0 0 100px;height:150px;margin:0 calc(6px + var(--d) * .25);padding:0;border:0;background:none;box-shadow:none;perspective:700px}
+.muka .k{width:100%;transform-origin:center bottom;transform:rotateY(-14deg)}
+.muka i{position:absolute;inset:0;background:#777 center/cover;border-radius:2px 4px 4px 2px;box-shadow:inset 7px 0 6px -4px #0008,0 2px 6px #0008;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;color:#fff;transform:translateZ(calc(var(--d) / 2));backface-visibility:hidden}
+.muka .sisi{position:absolute;top:2px;bottom:1px;left:100%;width:var(--d);margin-left:calc(var(--d) / -2);transform:rotateY(90deg);background:repeating-linear-gradient(90deg,#f4ecd8 0 2px,#cdbf9e 2px 3px)}
+.muka.on .k{transform:translateY(-16px) rotateY(-34deg) scale(1.08)}.muka:not(.on):hover .k{transform:translateY(-6px) rotateY(-24deg)}
+.tumpuk{flex:0 0 auto;display:flex;flex-direction:column-reverse;align-items:center;margin:0 6px}
+.datar{width:var(--w);height:var(--d);border:0;border-radius:3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 14px;font-size:11px;font-weight:700;color:#fff;box-shadow:inset 0 0 8px #0008,0 1px 2px #0008;transition:transform .7s cubic-bezier(.3,.8,.3,1)}
+.datar.on{transform:perspective(500px) translate(16px,-10px) rotateX(38deg) scale(1.06);position:relative;z-index:3}.datar:not(.on):hover{transform:translateX(6px)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* jendela kecil (timer, kelinci) */
+.tirai{position:fixed;inset:0;z-index:2100;background:#140d06aa;display:flex;align-items:center;justify-content:center;padding:14px}
+.kartu{width:min(300px,100%);max-height:100%;overflow:auto;box-sizing:border-box;padding:18px;background:var(--bg);color:var(--ink);border:6px double var(--line);border-radius:6px;box-shadow:0 16px 40px #0008;display:flex;flex-direction:column;gap:10px;align-items:center}
+.layar{font:700 46px/1 'Courier New',monospace;background:#1b130b;color:#ffb75e;text-shadow:0 0 12px #ff8c2a;padding:12px 20px;border-radius:8px;border:3px solid #8c6a25}
+.kartu input{width:80px}.kartu img{width:110px;box-shadow:0 8px 18px #0006}
+/* buku terbuka */
+.panggung{position:fixed;inset:0;z-index:1800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#120c07dd;perspective:1800px;text-align:left}
+.panggung.baca{background:radial-gradient(circle at 50% 40%,#7a5a3a,#2a1b0f);color:#3b2a1a}
+.bar{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:4px;z-index:30}.bar div{display:flex;gap:4px}
+.bar button,.nav button{padding:3px 9px;font-size:14px}.bar button.aktif{background:#c9a24b;color:#2b1d0a}
+.nav{display:flex;gap:12px;align-items:center;font-size:13px;z-index:20;color:#f4ecd8}
+.buku{position:relative;width:calc(var(--pw) * 2);height:var(--ph);transform-style:preserve-3d;--kertas:#f3e9cf;--tinta:#2f2518;--kulit:#2b2320}
+.buku::before{content:'';position:absolute;inset:-8px calc(-8px - var(--tebal));border-radius:6px;background:var(--kulit);box-shadow:0 18px 40px #000a,inset 0 0 0 2px #c9a24b55;transform:translateZ(-3px)}
+.tepi{position:absolute;top:2px;bottom:-3px;width:var(--tebal);background:repeating-linear-gradient(90deg,#f4ecd8 0 1px,#bfae88 1px 2px);transform:translateZ(-1px)}
+.tepi.ki{right:100%}.tepi.ka{left:100%}
+.buku.tutup::before,.buku.tutup .tepi.ki{opacity:0}.buku.tutup .hal.kiri{visibility:hidden}
+.hal,.muka3d{position:absolute;top:0;width:var(--pw);height:var(--ph);box-sizing:border-box;background:var(--kertas);color:var(--tinta);overflow:hidden}
+.hal.kiri{left:0;box-shadow:inset -22px 0 26px -20px #0008,inset 0 0 30px #8a6a3a33}.hal.kanan{right:0;box-shadow:inset 22px 0 26px -20px #0008,inset 0 0 30px #8a6a3a33}
+.sampul,.balik{position:absolute;top:0;right:0;width:var(--pw);height:var(--ph);transform-origin:left center;transform-style:preserve-3d;z-index:10}
+.sampul>*,.balik>*{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.sampul>.depan{background:var(--kulit) center/cover;border-radius:2px 8px 8px 2px;box-shadow:inset 10px 0 10px -5px #0009;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;padding:14px;box-sizing:border-box}
+.sampul>.dalam,.balik>.dalam{transform:rotateY(180deg)}
+.info{padding:18px 16px;overflow:auto;height:100%;box-sizing:border-box;font-size:14px}
+.info h2{font-size:19px;line-height:1.15}.info dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:10px 0}.info dt{opacity:.6}.info dd{margin:0}
+.info progress{width:100%;accent-color:var(--btn)}.info .aksi{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.kecil .info{font-size:11px;padding:10px 8px}.kecil .info h2{font-size:13px}.kecil .info .aksi>*{font-size:11px;padding:3px 7px}.kecil .judul h2{font-size:13px}.kecil .judul{padding:8px;font-size:11px}
+.judul{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;box-sizing:border-box;text-align:center}
+.judul img{max-width:66%;max-height:62%;box-shadow:0 8px 18px #0006}.judul h2{font-size:19px}
+.klip{position:absolute;overflow:hidden}
+.isi{height:100%;column-fill:auto;font:var(--fs)/1.55 'EB Garamond',Georgia,Cambria,serif;text-align:justify;hyphens:auto;overflow-wrap:break-word;user-select:text;-webkit-user-select:text}
+.isi p{margin:0;text-indent:1.4em}.isi h1,.isi h2,.isi h3,.isi h4{text-align:center;font-weight:400;font-style:italic;font-size:1.3em;margin:1.4em 0 .9em;break-after:avoid}
+.isi img{display:block;max-width:100%;max-height:calc(var(--th) - 8px);margin:0 auto}
+.isi mark{color:inherit;background:var(--s);cursor:pointer}
+.nomor{position:absolute;bottom:8px;width:100%;text-align:center;font-size:11px;opacity:.55}
+.kepala{position:absolute;top:10px;left:12px;right:12px;text-align:center;font-size:11px;font-style:italic;opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hal canvas,.balik canvas{width:100%;height:100%;object-fit:contain;display:block}
+.coret{position:absolute;background:var(--s);mix-blend-mode:multiply;cursor:pointer}
+.buku.putih{--kertas:#fdfcf8;--tinta:#1d1d1d}.buku.gelap{--kertas:#241f19;--tinta:#dccfb2}
+.buku.gelap canvas{filter:invert(.88) hue-rotate(180deg)}.buku.krem canvas{filter:sepia(.3)}.buku.gelap .coret{mix-blend-mode:screen}
+.buku.menyapu,.buku.menyapu .hal{touch-action:none;cursor:crosshair}
+.pita{position:absolute;left:50%;top:-8px;width:11px;margin-left:-5px;height:calc(100% + 26px);background:#8f1d24;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 8px),0 100%);z-index:12;box-shadow:0 0 4px #0006;pointer-events:none}
+.menu{position:absolute;top:42px;right:8px;width:min(280px,82vw);max-height:65vh;overflow:auto;background:#f6ecd4;color:#2f2518;border:1px solid #a98a55;border-radius:8px;box-shadow:0 8px 24px #0006;padding:8px;z-index:40}
+.menu button{display:flex;justify-content:space-between;gap:10px;width:100%;background:none;border:0;box-shadow:none;color:#2f2518;text-align:left;padding:5px 8px}.menu button:hover,.menu button.aktif{background:#e3d2a8}
+.menu .pilih{display:flex;gap:6px;margin:4px 0}.menu .pilih button{justify-content:center;border:1px solid #a98a55}
+.menu input{width:100%;box-sizing:border-box;color:#2f2518;background:#fff}.menu h4{margin:6px 8px;font-size:12px;opacity:.6}.menu p{padding:0 8px}
+.warna{position:absolute;top:44px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:#2b1d10;border:1px solid #c9a24b;border-radius:30px;padding:7px 12px;z-index:45;color:#f4ecd8;font-size:13px;white-space:nowrap}
+.warna button{width:26px;height:26px;border-radius:50%;padding:0;background:var(--s)}.warna .teks{width:auto;border-radius:12px;padding:2px 10px;background:var(--btn)}
+.pesan{max-width:min(420px,90vw);padding:22px;text-align:center;background:var(--bg);color:var(--ink);border:6px double var(--line);border-radius:8px;display:flex;flex-direction:column;gap:10px}
+.panggung iframe.pdf{width:min(820px,96vw);height:75vh;border:0;background:#fff}
+/* pemutar audiobook */
+.pemutar{position:fixed;inset:0;z-index:1900;overflow:auto;background:linear-gradient(var(--warna,#5a3a22),#121212 62%);color:#fff;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;padding:12px 18px 30px;box-sizing:border-box}
+.pemutar .dalam{max-width:380px;margin:0 auto;display:flex;flex-direction:column;gap:10px;text-align:left}
+.pemutar button,.pemutar select,.mini button{background:none;border:0;box-shadow:none;color:#fff;font-family:inherit;padding:4px}.pemutar option{background:#222}
+.pemutar .kep{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.12em;text-transform:uppercase}.pemutar .kep button{font-size:20px}
+.pemutar .art{width:min(100%,38vh);min-width:150px;aspect-ratio:1;object-fit:cover;align-self:center;border-radius:8px;box-shadow:0 14px 34px #0009;background:#333}
+.pemutar h2{font-size:21px}.pemutar .oleh{color:#b3b3b3;font-size:14px}
+.pemutar input[type=range]{width:100%;accent-color:#1db954}.pemutar .waktu{display:flex;justify-content:space-between;font-size:11px;color:#b3b3b3;margin-top:-8px}
+.pemutar .kontrol{display:flex;justify-content:space-between;align-items:center;font-size:22px}
+.pemutar .kontrol .main{width:60px;height:60px;border-radius:50%;background:#1db954;color:#000;font-size:22px}
+.pemutar .kontrol .nyala{color:#1db954}
+.pemutar .tambahan{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#b3b3b3}
+.pemutar .daftar{background:#ffffff12;border-radius:10px;padding:10px}.pemutar .daftar h3{font-size:14px;margin-bottom:6px}
+.pemutar .lagu{display:flex;gap:10px;align-items:center;width:100%;text-align:left;font-size:13px}.pemutar .lagu img{width:40px;height:40px;object-fit:cover;border-radius:4px}.pemutar .lagu small{display:block;color:#b3b3b3}.pemutar .lagu.aktif b{color:#1db954}
+.pemutar .hijau{background:#1db954;color:#000;border-radius:30px;padding:9px 16px;font-weight:700;align-self:center}
+.pemutar iframe{width:100%;height:232px;border:0;border-radius:12px}
+.mini{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;z-index:1700;display:flex;gap:10px;align-items:center;background:#282828;color:#fff;border-radius:10px;padding:6px 10px;box-shadow:0 8px 20px #0008;font:13px system-ui,sans-serif;text-align:left}
+.mini img{width:40px;height:40px;border-radius:4px;object-fit:cover}.mini span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer}.mini button{font-size:18px}
 </style>
 <nav>
  <input id="q" type="search" placeholder="Cari judul, penulis, genre" aria-label="Cari">
@@ -87,148 +153,47 @@ button:disabled{opacity:.45;cursor:default}aside progress{width:100%;margin-top:
  <select id="lang" aria-label="Bahasa"><option value="">Semua bahasa</option></select>
 </nav>
 <div id="total"></div>
-<div class="jendela" role="img" aria-label="Jendela langit"></div>
+<button type="button" class="lukisan" title="Ganti lukisan penulis" aria-label="Ganti lukisan penulis"></button>
 <main>Memuat…</main>
-<aside hidden></aside>
-<audio></audio>
 <script>
-const $ = s => document.querySelector(s), au = $('audio');
+const $ = s => document.querySelector(s);
 const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls || ''; if (text) e.textContent = text; return e; };
-let books = [], key = '';
-const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
-let sleep;
-function listen(b) {
-  const yt = b.audio.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=)([\w-]{11})/);
-  const sp = b.audio.match(/open\.spotify\.com\/(?:intl-\w+\/)?(episode|show|track|album|playlist)\/(\w+)/);
-  const direct = /\.(mp3|m4a|m4b|ogg)(\?|$)/i.test(b.audio);
-  if (!yt && !sp && !direct) return window.open(b.audio, '_blank', 'noopener');
-  const box = $('aside'), back = el('button', '', '‹ Info buku'), img = el('img', 'big');
-  back.onclick = () => detail(b);
-  const shut = el('button', '', 'Tutup'), head = el('div', 'ctl');
-  shut.onclick = () => box.hidden = true; head.append(back, shut);
-  img.src = b.cover; img.alt = ''; img.hidden = !b.cover;
-  box.replaceChildren(head, img, el('h2', '', b.name), el('p', '', b.author.join(', ')));
-  box.className = 'player'; box.hidden = false; tint(box, b);
-  if (!direct) {
-    au.pause();
-    const f = el('iframe');
-    f.src = yt ? `https://www.youtube.com/embed/${yt[1]}` : `https://open.spotify.com/embed/${sp[1]}/${sp[2]}`;
-    f.allow = 'autoplay; encrypted-media'; f.title = 'Audiobook';
-    return box.append(f);
-  }
-  const pos = el('input'), time = el('p'), row = el('div', 'ctl'), extra = el('div', 'ctl');
-  const back15 = el('button', '', '↺ 15'), play = el('button', 'play', '▶'), fwd = el('button', '', '30 ↻');
-  const speed = el('select'), timer = el('select');
-  pos.type = 'range'; pos.value = 0; pos.ariaLabel = 'Posisi audio';
-  for (const v of [1, 1.25, 1.5, 2, 3]) speed.add(new Option(v + '×', v));
-  for (const [t, v] of [['Timer mati', 0], ['15 menit', 15], ['30 menit', 30], ['60 menit', 60]]) timer.add(new Option(t, v));
-  const sync = () => {
-    const d = au.duration || 0;
-    pos.max = d; pos.value = au.currentTime;
-    time.textContent = `${clock(au.currentTime)}  /  -${clock(Math.max(0, d - au.currentTime))}`;
-    play.textContent = au.paused ? '▶' : '❚❚';
-  };
-  if (key !== 'pos:' + b.url) {
-    key = 'pos:' + b.url; au.src = b.audio;
-    au.addEventListener('loadedmetadata', () => { try { au.currentTime = +localStorage[key] || 0; } catch {} }, { once: true });
-  }
-  au.ontimeupdate = () => { try { if (au.currentTime) localStorage[key] = au.currentTime; } catch {} sync(); };
-  au.onplay = au.onpause = au.ondurationchange = sync;
-  au.onerror = () => time.textContent = 'Audio tidak bisa diputar. Cek tautannya.';
-  play.onclick = () => au.paused ? au.play() : au.pause();
-  back15.onclick = () => au.currentTime -= 15; fwd.onclick = () => au.currentTime += 30;
-  pos.oninput = () => au.currentTime = +pos.value;
-  speed.value = au.playbackRate; speed.onchange = () => au.playbackRate = au.defaultPlaybackRate = +speed.value;
-  timer.onchange = () => { clearTimeout(sleep); if (+timer.value) sleep = setTimeout(() => au.pause(), timer.value * 60000); };
-  row.append(back15, play, fwd); extra.append(speed, timer);
-  box.append(pos, time, row, extra); sync();
-}
-function tint(box, b) {
-  box.style.backgroundImage = '';
-  if (!b.cover) return;
+const tombol = (teks, aksi, label) => { const t = el('button', '', teks); t.type = 'button'; t.onclick = aksi; if (label) t.title = t.ariaLabel = label; return t; };
+const simpanan = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage[k] ?? 'null'); localStorage[k] = JSON.stringify(v); } catch { return null; } };
+let books = [];
+// warna punggung pilihan sendiri: 'Judul': '#warna'
+const WARNA = { 'and Punishment': '#000', 'Black Showman': '#3b3552', 'Laut Bercerita': '#2d5a86', 'Platina Data': '#000', 'Second Sister': '#000', 'Ronggeng Dukuh Paruk': '#b3201b' };
+const warnaUntuk = n => Object.entries(WARNA).find(([k]) => n.toLowerCase().includes(k.toLowerCase()))?.[1];
+function warnai(e, b) {
+  const pilihan = warnaUntuk(b.name.replace(/\s+/g, ' '));
+  e.style.backgroundColor = pilihan || ['#7d2e2e', '#2f5d50', '#2d4a73', '#8a6a1f', '#5b3b6e', '#3d3d3d'][[...b.name].length % 6];
+  if (pilihan || !b.cover) return;
   const img = new Image();
   img.onload = () => {
     const c = document.createElement('canvas').getContext('2d');
     c.drawImage(img, 0, 0, 16, 16);
     const px = c.getImageData(0, 0, 16, 16).data;
     const [r, g, bl] = [0, 1, 2].map(k => Math.round(px.reduce((t, v, j) => j % 4 === k ? t + v : t, 0) / 256));
-    box.style.backgroundImage = `linear-gradient(rgba(${r},${g},${bl},.45),rgba(${r},${g},${bl},.15))`;
+    e.style.backgroundColor = `rgb(${r},${g},${bl})`;
+    if (r * .3 + g * .59 + bl * .11 > 150) e.style.color = '#222';
   };
   img.src = b.cover;
 }
-function read(b) {
-  if (b.ebook === b.url) return window.open(b.url, '_blank', 'noopener'); // file unggahan: buka di Notion
-  const box = $('aside'), head = el('div', 'ctl'), back = el('button', '', '‹ Info buku'), tab = el('a', 'btn', 'Tab baru'), shut = el('button', '', 'Tutup'), f = el('iframe', 'pdf');
-  back.onclick = () => detail(b); shut.onclick = () => box.hidden = true;
-  tab.href = b.ebook; tab.target = '_blank'; tab.rel = 'noopener';
-  const drive = b.ebook.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/);
-  f.src = drive ? `https://drive.google.com/file/d/${drive[1]}/preview` : b.ebook;
-  f.title = b.name; head.append(back, tab, shut); box.replaceChildren(head, f);
-  box.className = 'reader'; box.style.backgroundImage = ''; box.hidden = false;
-}
-function kosong(b, kolom) {
-  detail(b);
-  $('aside').append(el('p', '', `Belum ada tautan. Isi kolom "${kolom}" untuk buku ini di Notion, lalu jalankan Run workflow.`));
-}
-function detail(b) {
-  const box = $('aside'), close = el('button', '', 'Tutup'), img = el('img'), info = el('dl'), link = el('a', 'btn', 'Buka di Notion');
-  close.onclick = () => box.hidden = true;
-  img.src = b.cover; img.alt = ''; img.hidden = !b.cover;
-  const dibaca = b.total ? `${b.read ?? 0} dari ${b.total} halaman (${Math.min(100, Math.round((b.read ?? 0) / b.total * 100))}%)` : '';
-  for (const [k, v] of [['Penulis', b.author.join(', ')], ['Genre', b.genre.join(', ')], ['Jenis', b.type], ['Bahasa', b.lang], ['Status', b.status], ['Progres baca', dibaca], ['Tahun baca', b.year.join(', ')], ['Rating', b.rating], ['Favorit', b.favorite ? '❤️ Ya' : '']])
-    if (v) info.append(el('dt', '', k), el('dd', '', String(v)));
-  link.href = b.url; link.target = '_blank'; link.rel = 'noopener';
-  const bar = el('progress'); bar.max = b.total || 1; bar.value = b.read ?? 0; bar.hidden = !b.total;
-  box.replaceChildren(close, img, el('h2', '', b.name), info, bar, el('p'), link);
-  box.className = ''; box.style.backgroundImage = '';
-  if (b.audio) { const h = el('button', '', '🎧 Putar audiobook'); h.onclick = () => listen(b); box.append(el('p'), h); }
-  if (/^https:/.test(b.ebook)) { const r = el('button', '', '📖 Baca'); r.onclick = () => read(b); box.append(el('p'), r); }
-  box.hidden = false;
-}
-onkeydown = e => { if (e.key === 'Escape') $('aside').hidden = true; };
-// warna punggung pilihan sendiri: 'Judul': '#warna'
-const WARNA = { 'and Punishment': '#000', 'Black Showman': '#3b3552', 'Laut Bercerita': '#2d5a86', 'Platina Data': '#000', 'Second Sister': '#000', 'Ronggeng Dukuh Paruk': '#b3201b' };
-const warnaUntuk = n => Object.entries(WARNA).find(([k]) => n.toLowerCase().includes(k.toLowerCase()))?.[1];
 function makeBook(b) {
-  const pilihan = warnaUntuk(b.name.replace(/\s+/g, ' '));
   const e = el('button', 'b'), front = el('i'), spine = el('u', '', b.name);
   e.title = e.ariaLabel = b.name;
   const kotak = el('span', 'k'); kotak.append(el('span', 'kertas'), spine, front); e.append(kotak);
-  e.style.setProperty('--d', Math.min(80, Math.max(22, b.pages / 7)) + 'px');
+  e.style.setProperty('--d', Math.min(52, Math.max(18, b.pages / 14)) + 'px');
   const acak = [...b.name].reduce((t, c) => (t * 31 + c.charCodeAt(0)) % 997, 7);
-  e.style.setProperty('--h', 178 + acak % 49 + 'px');
-  if (b.cover) {
-    front.style.backgroundImage = `url("${b.cover}")`;
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement('canvas').getContext('2d');
-      c.drawImage(img, 0, 0, 16, 16);
-      const px = c.getImageData(0, 0, 16, 16).data;
-      const [r, g, bl] = [0, 1, 2].map(k => Math.round(px.reduce((t, v, j) => j % 4 === k ? t + v : t, 0) / 256));
-      if (pilihan) return;
-      spine.style.backgroundColor = `rgb(${r},${g},${bl})`;
-      if (r * .3 + g * .59 + bl * .11 > 150) spine.style.color = '#222';
-    };
-    img.src = b.cover;
-  } else front.textContent = b.name;
-  if (pilihan) { spine.style.backgroundColor = pilihan; spine.style.color = '#fff'; }
+  e.style.setProperty('--h', 132 + acak % 37 + 'px');
+  if (b.cover) front.style.backgroundImage = `url("${b.cover}")`; else front.textContent = b.name;
+  warnai(spine, b);
   if (b.spine) { spine.style.background = `url("${b.spine}") center/100% 100%`; spine.textContent = '';
-    // lebar punggung mengikuti bentuk asli gambarmu, supaya tidak gepeng
-    const g = new Image();
-    g.onload = () => e.style.setProperty('--d', Math.min(80, Math.max(22, parseFloat(e.style.getPropertyValue('--h')) * g.naturalWidth / g.naturalHeight)) + 'px');
-    g.src = b.spine;
   }
   return e;
 }
-// foto hiasanmu sendiri (PNG tanpa latar): tempel tautannya di sini, contoh ['https://.../figurku.png']
-const HIASAN_FOTO = [];
 const SVG = isi => `<svg viewBox="0 0 54 96" aria-hidden="true">${isi}</svg>`;
-const LAMPU = SVG('<path d="M22 58h10l3 34H19z" fill="#f4e6cf"/><path d="M3 60C3 22 51 22 51 60z" fill="#ffb454"/><circle cx="18" cy="44" r="4" fill="#fff3d6"/><circle cx="35" cy="50" r="3" fill="#fff3d6"/><rect x="14" y="90" width="26" height="6" rx="3" fill="#c98d5b"/>');
-const KUCING = SVG('<path d="M14 96c-4-30 4-40 13-40s17 10 13 40z" fill="#e9d8c4"/><path d="M12 40l2-20 10 9h6l10-9 2 20c0 24-30 24-30 0z" fill="#e9d8c4"/><circle cx="21" cy="42" r="2.5" fill="#3a2a20"/><circle cx="33" cy="42" r="2.5" fill="#3a2a20"/><path d="M24 49q3 3 6 0" stroke="#3a2a20" fill="none" stroke-width="1.5"/>');
-const TANAMAN = SVG('<path d="M27 70C6 64 6 44 10 40c12 4 17 16 17 30zM27 70c21-6 21-26 17-30-12 4-17 16-17 30zM27 70C17 52 22 34 27 28c5 6 10 24 0 42z" fill="#6f9e6a"/><path d="M13 68h28l-4 28H17z" fill="#c4704f"/>');
-const KELINCI = SVG('<ellipse cx="20" cy="40" rx="6" ry="17" fill="#f6eef0"/><ellipse cx="34" cy="40" rx="6" ry="17" fill="#f6eef0"/><ellipse cx="20" cy="41" rx="2.5" ry="11" fill="#eeb4bd"/><ellipse cx="34" cy="41" rx="2.5" ry="11" fill="#eeb4bd"/><ellipse cx="27" cy="82" rx="14" ry="14" fill="#f6eef0"/><circle cx="27" cy="62" r="15" fill="#f6eef0"/><circle cx="21" cy="61" r="2.3" fill="#3a2a20"/><circle cx="33" cy="61" r="2.3" fill="#3a2a20"/><circle cx="17" cy="67" r="3" fill="#eeb4bd"/><circle cx="37" cy="67" r="3" fill="#eeb4bd"/>');
 const HANTU = SVG('<path d="M11 96V66c0-22 32-22 32 0v30l-5-5-5 5-6-5-6 5-5-5z" fill="#fff" stroke="#c9d3d8"/><circle cx="21" cy="66" r="3" fill="#2b2b33"/><circle cx="33" cy="66" r="3" fill="#2b2b33"/><ellipse cx="27" cy="75" rx="3" ry="4" fill="#2b2b33"/>');
-const KATAK = SVG('<ellipse cx="27" cy="81" rx="22" ry="15" fill="#8cbf6a"/><circle cx="16" cy="67" r="8" fill="#8cbf6a"/><circle cx="38" cy="67" r="8" fill="#8cbf6a"/><circle cx="16" cy="66" r="3" fill="#23301c"/><circle cx="38" cy="66" r="3" fill="#23301c"/><path d="M18 81q9 7 18 0" stroke="#23301c" stroke-width="2" fill="none"/>');
 // daun rambat
 const DAUN = [[14,8,-30],[34,13,25],[55,9,-15],[76,12,35],[12,30,40],[20,52,-35],[10,74,30],[18,98,-40],[11,122,35],[19,146,-30],[13,170,20],[30,30,-50]];
 function rambat(sisi) {
@@ -237,10 +202,7 @@ function rambat(sisi) {
     + DAUN.map(([x, y, r], n) => `<path d="M0 0C5-9 17-7 19 0 15 8 5 9 0 0z" transform="translate(${x} ${y}) rotate(${r + 40})" fill="${n % 2 ? '#6f9e5c' : '#88b573'}"/>`).join('') + '</svg>';
   return d;
 }
-const JAM = '<svg viewBox="0 0 76 96" aria-hidden="true"><rect x="30" y="50" width="16" height="6" rx="3" fill="#b85f43"/><rect x="2" y="55" width="72" height="37" rx="10" fill="#d9785a"/><rect x="8" y="61" width="60" height="25" rx="5" fill="#14211e"/><text class="angka" x="38" y="80" text-anchor="middle" font-family="Cambria,Georgia,serif" font-size="18" font-weight="700" fill="#8ff0c4">00:00</text><path d="M12 92h9v4h-9zM55 92h9v4h-9z" fill="#b85f43"/></svg>';
-// jam digital: jam asli, atau hitung mundur waktu baca
-let habis = 0, ctx;
-const dua = n => String(n).padStart(2, '0');
+let ctx;
 function bunyi(nada, lama = .14) {
   try {
     ctx ??= new AudioContext(); ctx.resume();
@@ -259,48 +221,6 @@ function bicara(e, teks) {
   setTimeout(() => b.remove(), 2500);
 }
 function gerak(e, kelas) { e.classList.remove(kelas); void e.offsetWidth; e.classList.add(kelas); setTimeout(() => e.classList.remove(kelas), 1500); }
-function putar() {
-  const d = new Date();
-  let t = dua(d.getHours()) + ':' + dua(d.getMinutes());
-  if (habis) {
-    const sisa = Math.max(0, Math.ceil((habis - Date.now()) / 1000));
-    t = dua(Math.floor(sisa / 60)) + ':' + dua(sisa % 60);
-    if (!sisa) {
-      habis = 0; bunyi([880, 1175, 880, 1175, 880, 1175], .22);
-      const jam = document.querySelector('.jam');
-      if (jam) { gerak(jam, 'bunyi'); bicara(jam, 'Waktu baca selesai!'); }
-    }
-  }
-  for (const e of document.querySelectorAll('.angka')) e.textContent = t;
-}
-setInterval(putar, 500);
-const BUNGA = SVG('<path d="M27 72V44M19 72l-5-20M35 72l6-18" stroke="#4f7a45" stroke-width="2.5"/>' + [[27, 40, '#f08aa0'], [13, 50, '#f6c453'], [42, 52, '#b79be8']].map(([x, y, c]) => [0, 72, 144, 216, 288].map(r => `<ellipse cx="${x}" cy="${y - 6}" rx="4.5" ry="6.5" fill="${c}" transform="rotate(${r} ${x} ${y})"/>`).join('') + `<circle cx="${x}" cy="${y}" r="3.5" fill="#fff3b0"/>`).join('') + '<path d="M15 70h24l-3 26H18z" fill="#7fb3c8"/>');
-const SALJU = SVG('<circle cx="27" cy="62" r="24" fill="#cfeaf6" stroke="#9cc7da" stroke-width="2"/><path d="M27 48l9 14h-5l8 13H15l8-13h-5z" fill="#4f8a6a"/><path d="M8 75q19-7 38 0-5 11-19 11T8 75z" fill="#fff"/>' + [[15, 50], [22, 42], [38, 46], [42, 62], [13, 64], [33, 55], [20, 58]].map(([x, y], n) => `<circle class="salju" cx="${x}" cy="${y}" r="1.8" fill="#fff" style="animation-delay:-${n * .45}s"/>`).join('') + '<path d="M9 84h36l4 12H5z" fill="#a8713f"/>');
-function hiasan(acak, list) {
-  const tombol = (kelas, gambar, label, aksi) => {
-    const e = el('button', 'hias ' + kelas); e.innerHTML = gambar; e.title = e.ariaLabel = label; e.onclick = () => aksi(e); return e;
-  };
-  const lampu = tombol('lampu', LAMPU, 'Lampu', e => bicara(e, e.classList.toggle('mati') ? 'Lampu mati' : 'Lampu nyala'));
-  const jam = tombol('jam', JAM, 'Timer baca', e => {
-    const menit = [15, 30, 60, 0], n = habis ? (+e.dataset.n || 0) + 1 : 0, m = menit[n % 4];
-    document.querySelectorAll('.jam').forEach(j => j.dataset.n = n % 4);
-    habis = m ? Date.now() + m * 60000 : 0; bunyi([660]); putar(); bicara(e, m ? `Timer baca ${m} menit` : 'Timer dimatikan');
-  });
-  setTimeout(putar);
-  if (HIASAN_FOTO.length) return [lampu, jam, ...HIASAN_FOTO.map(u => tombol('', '', 'Figur', e => { gerak(e, 'lompat'); bicara(e, 'Hai!'); }))
-    .map((e, n) => { const g = el('img'); g.src = HIASAN_FOTO[n]; g.alt = ''; e.append(g); return e; })];
-  return [lampu, jam,
-    tombol('', BUNGA, 'Bunga: ganti warna', e => { e.dataset.w = (+e.dataset.w || 0) + 70; e.firstChild.style.filter = `hue-rotate(${e.dataset.w}deg)`; gerak(e, 'lompat'); bicara(e, 'Ganti warna!'); }),
-    tombol('', KUCING, 'Kucing', e => { bunyi([700, 950, 600], .12); gerak(e, 'lompat'); bicara(e, 'Meong~'); }),
-    tombol('', KELINCI, 'Kelinci: pilihkan buku', e => { gerak(e, 'lompat'); const b = acak(); bicara(e, 'Baca ini: ' + (b.name.length > 24 ? b.name.slice(0, 23) + '…' : b.name)); }),
-    tombol('', SALJU, 'Bola salju: kocok', e => { gerak(e, 'kocok'); bunyi([1320, 1568, 2093], .1); }),
-    tombol('', KATAK, 'Katak: hitung buku', e => { gerak(e, 'lompat'); bunyi([220, 180], .1); bicara(e, `${list.length} buku, ${list.reduce((t, b) => t + b.pages, 0).toLocaleString('id')} halaman`); }),
-    tombol('', HANTU, 'Hantu: mode malam', e => {
-      const c = document.documentElement.classList, gelap = c.contains('malam') || (!c.contains('siang') && matchMedia('(prefers-color-scheme: dark)').matches);
-      c.toggle('malam', !gelap); c.toggle('siang', gelap); bicara(e, gelap ? 'Mode siang' : 'Mode malam');
-    }),
-    tombol('', TANAMAN, 'Tanaman: siram', e => { const n = ((+e.dataset.n || 0) + 1) % 4; e.dataset.n = n; e.firstChild.style.transform = `scale(${1 + n * .15})`; bunyi([500, 620], .08); bicara(e, n ? 'Disiram, tumbuh!' : 'Dipangkas lagi'); })];
-}
 function tumblr() {
   const t = el('div', 'tumblr'), warna = ['#ffd27a', '#ff9bb0', '#9fd8ff', '#b8f29a'];
   for (let n = 0; n < 14; n++) { const b = el('b'); b.style.setProperty('--w', warna[n % 4]); b.style.animationDelay = -n * .35 + 's'; t.append(b); }
@@ -322,88 +242,809 @@ function kucingPutih() {
   k.onclick = () => { const lelap = k.classList.contains('lelap'); bunyi(lelap ? [200, 180] : [520, 420, 520, 420], lelap ? .25 : .09); if (!lelap) gerak(k, 'senang'); bicara(k, lelap ? 'Sstt… lagi tidur' : 'Purrr~'); };
   return k;
 }
-// figur tambahan untuk rak paling atas
-function figurBaru(tahun) {
-  const buat = (gambar, label, aksi) => {
-    const e = el('button', 'hias'); e.innerHTML = SVG(gambar); e.title = e.ariaLabel = label; e.onclick = () => { gerak(e, 'lompat'); aksi(e); }; return e;
-  };
-  return [
-    buat('<ellipse cx="29" cy="80" rx="23" ry="15" fill="#b07d4f"/><rect x="5" y="52" width="32" height="30" rx="13" fill="#bd8a5a"/><ellipse cx="11" cy="52" rx="4" ry="5" fill="#8a5f3b"/><ellipse cx="31" cy="52" rx="4" ry="5" fill="#8a5f3b"/><path d="M11 63h7M25 63h7" stroke="#2e1d10" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="21" cy="73" rx="10" ry="7" fill="#9a6b43"/><circle cx="17" cy="72" r="1.5" fill="#2e1d10"/><circle cx="25" cy="72" r="1.5" fill="#2e1d10"/><circle cx="21" cy="45" r="7" fill="#ff9f2e"/><path d="M21 39q5-5 9-2-4 5-9 2z" fill="#5c8f4a"/>', 'Kapibara', e => { bunyi([300, 360], .1); bicara(e, 'Santai, baca pelan-pelan'); }),
-    buat('<ellipse cx="27" cy="72" rx="18" ry="23" fill="#2f3b52"/><ellipse cx="27" cy="77" rx="12" ry="17" fill="#fff"/><circle cx="20" cy="62" r="6" fill="#fff"/><circle cx="34" cy="62" r="6" fill="#fff"/><circle cx="21" cy="62" r="2.5" fill="#14181f"/><circle cx="33" cy="62" r="2.5" fill="#14181f"/><path d="M22 68h10l-5 6z" fill="#ffac33"/><path d="M11 70q-9 10-5 16 6-3 8-10zM43 70q9 10 5 16-6-3-8-10z" fill="#2f3b52"/><ellipse cx="19" cy="94" rx="7" ry="2.5" fill="#ffac33"/><ellipse cx="35" cy="94" rx="7" ry="2.5" fill="#ffac33"/>', 'Penguin', e => {
-      const hari = Math.ceil((new Date(+tahun, 0, 1) - Date.now()) / 864e5);
-      bunyi([900, 700], .1); bicara(e, hari > 0 ? `${hari} hari lagi ke ${tahun}!` : 'Selamat membaca!');
-    })
-  ];
-}
-// jendela: warna langit dan posisi matahari/bulan mengikuti jam perangkat
-function langit() {
-  const d = new Date(), jam = d.getHours() + d.getMinutes() / 60, siang = jam >= 6 && jam < 18;
-  const warna = jam < 5 || jam >= 19 ? ['#0d1530', '#2a3a6b'] : jam < 7 ? ['#8fa8e0', '#ffc59b'] : jam < 15 ? ['#6fbdf0', '#cfeeff'] : jam < 17.5 ? ['#7fb4e8', '#ffe2a8'] : ['#6b5b9a', '#ff9a6b'];
-  const w = $('.jendela'), maju = ((jam - 6 + 24) % 12) / 12, benda = el('i', 'matahari');
-  w.style.background = `linear-gradient(${warna})`;
-  benda.style.left = 12 + maju * 132 + 'px'; benda.style.top = 80 - Math.sin(maju * Math.PI) * 58 + 'px';
-  if (siang) { benda.style.background = '#ffd84a'; benda.style.boxShadow = '0 0 18px 6px #ffe58a'; }
-  else benda.style.boxShadow = 'inset -8px 3px 0 #f4f1d8';
-  const hias = siang ? [el('i', 'awan')] : [[20, 20], [55, 50], [110, 15], [135, 45], [80, 30]].map(([x, y], n) => { const b = el('i', 'bintang'); b.style.cssText += `left:${x}px;top:${y}px;animation-delay:-${n * .5}s`; return b; });
-  w.replaceChildren(benda, ...hias);
-  document.querySelector('.kucing')?.classList.toggle('lelap', !siang);
-}
-langit(); setInterval(langit, 60000);
-function shelf(year, list) {
-  const flow = el('div', 'flow'), ctl = el('div', 'ctl'), title = el('h2'), author = el('p', '', 'Klik buku untuk melihat sampulnya');
-  const open = el('button', '', 'Buka catatan'), hear = el('button', '', '🎧 Dengarkan'), baca = el('button', '', '📖 Baca');
-  const prev = el('button', '', '‹'), next = el('button', '', '›'), seek = el('input'), num = el('span'), geser = el('div', 'ctl');
-  seek.type = 'range'; seek.min = 0; seek.max = list.length - 1; seek.ariaLabel = 'Geser buku';
-  const els = list.map(makeBook);
-  let i = -1;
-  const go = k => {
-    i = k;
-    els.forEach((e, n) => { e.classList.toggle('on', n === i); e.ariaExpanded = n === i; });
-    const b = list[i];
-    title.textContent = b ? b.name : '';
-    author.textContent = b ? b.author.join(', ') : 'Klik buku untuk melihat sampulnya';
-    for (const t of [open, hear, baca]) t.disabled = !b;
-    seek.value = Math.max(0, i); num.textContent = `${b ? i + 1 : '–'} / ${list.length}`;
-    if (b) setTimeout(() => flow.scrollTo({ left: els[i].offsetLeft - flow.clientWidth / 2 + 85, behavior: 'smooth' }), 720);
-  };
-  els.forEach((e, n) => e.onclick = () => { const k = i === n ? -1 : n; tutupSemua(); go(k); });
-  flow.tutup = () => go(-1);
-  const pilih = k => { tutupSemua(); go(Math.max(0, Math.min(list.length - 1, k))); };
-  prev.onclick = () => pilih(i < 0 ? 0 : i - 1); next.onclick = () => pilih(i + 1);
-  seek.oninput = () => pilih(+seek.value);
-  open.onclick = () => detail(list[i]);
-  hear.onclick = () => list[i].audio ? listen(list[i]) : kosong(list[i], 'Audio');
-  baca.onclick = () => /^https:/.test(list[i].ebook) ? read(list[i]) : kosong(list[i], 'Ebook');
-  const atas = el('div', 'atas'), rak = el('div', 'rak'); atas.append(...hiasan(() => { const n = (i + 1 + Math.floor(Math.random() * Math.max(1, list.length - 1))) % list.length; pilih(n); return list[n]; }, list));
-  flow.append(...els); rak.append(flow, rambat('kiri'), rambat('kanan'), tumblr()); geser.append(prev, seek, next, num); ctl.append(open, hear, baca); go(-1);
-  return [el('h3', '', `${year} (${list.length})`), atas, rak, geser, title, author, ctl];
-}
-const tutupSemua = () => document.querySelectorAll('.flow').forEach(f => f.tutup());
-// klik di luar rak: buku kembali rapi
-document.addEventListener('click', e => { if (!e.target.closest('.flow, .atas, .ctl, aside')) tutupSemua(); });
-function render() {
-  const q = $('#q').value.toLowerCase(), genre = $('#genre').value, y = $('#year').value, groups = {};
-  const hit = books.filter(b => `${b.name} ${b.author} ${b.genre}`.toLowerCase().includes(q) && (!genre || b.genre.includes(genre)) && (!y || b.year.includes(y)) && (!$('#lang').value || b.lang === $('#lang').value));
-  for (const b of hit) for (const t of b.year.length ? b.year : ['Belum ada tahun']) if (!y || t === y) (groups[t] ??= []).push(b);
-  const out = Object.keys(groups).sort().reverse().flatMap(t => shelf(t, groups[t]));
-  $('main').replaceChildren(...out.length ? out : [el('p', '', 'Tidak ada buku')]);
-  const atas = $('main .atas');
-  if (atas) {
-    atas.querySelectorAll('[aria-label="Kucing"], [aria-label^="Tanaman"], [aria-label^="Bunga"], [aria-label^="Bola salju"]').forEach(x => x.remove());
-    atas.children[1]?.after(kucingPutih());
-    langit();
-    atas.append(...figurBaru(Object.keys(groups).sort().reverse()[0]));
+// ---------- rak 4 tingkat ----------
+const TAHUN = ['2026', '2027', '2028', '2029'];
+const PALET = ['#7d2e2e', '#2f5d50', '#2d4a73', '#8a6a1f', '#5b3b6e', '#3d3d3d', '#9b4f63'];
+const acakDari = s => [...s].reduce((t, c) => (t * 31 + c.charCodeAt(0)) % 997, 7);
+// tebal buku mengikuti jumlah halaman
+const tebal = b => Math.round(Math.min(78, Math.max(14, (b.pages || 250) / 15)));
+// bentuk susunan berulang: berdiri, ditumpuk rebah, dipajang menghadap depan
+const POLA = ['b', 'b', 'tumpuk', 'muka', 'b', 'b', 'b', 'muka', 'tumpuk'];
+let urutan = [], pilihanKe = -1;
+function pasang(e, b) { e.onclick = () => ambil(b, e); urutan.push([e, b]); }
+function susun(list, geser) {
+  const out = [];
+  for (let i = 0, p = geser; i < list.length; p++) {
+    let jenis = POLA[p % POLA.length];
+    if (jenis === 'tumpuk') {
+      const isi = list.slice(i, i + 2);
+      // tumpukan yang terlalu tinggi dibiarkan berdiri
+      if (isi.length > 1 && tebal(isi[0]) + tebal(isi[1]) <= 130) {
+        const d = el('div', 'tumpuk');
+        d.append(...isi.map((b, n) => {
+          const e = el('button', 'datar', b.name); e.title = e.ariaLabel = b.name;
+          e.style.setProperty('--d', tebal(b) + 'px');
+          e.style.setProperty('--w', 140 - n * 12 - acakDari(b.name) % 9 + 'px');
+          warnai(e, b); pasang(e, b); return e;
+        }));
+        out.push(d); i += isi.length; continue;
+      }
+      jenis = 'b';
+    }
+    const b = list[i++];
+    if (jenis === 'muka') {
+      const e = el('button', 'muka'), k = el('span', 'k'), depan = el('i', '', b.cover ? '' : b.name);
+      e.title = e.ariaLabel = b.name; e.style.setProperty('--d', tebal(b) + 'px');
+      if (b.cover) depan.style.backgroundImage = `url("${b.cover}")`; else warnai(depan, b);
+      k.append(el('span', 'sisi'), depan); e.append(k); pasang(e, b); out.push(e);
+    } else { const e = makeBook(b); e.style.setProperty('--d', tebal(b) + 'px'); pasang(e, b); out.push(e); }
   }
-  const all = [...new Set(books.flatMap(b => b.genre))].sort();
-  $('#total').textContent = `${hit.length} dari ${books.length} buku · ${all.length} genre`;
+  return out;
 }
+function tandai(k) {
+  pilihanKe = k;
+  urutan.forEach(([e], n) => e.classList.toggle('on', n === k));
+  const b = urutan[k]?.[1];
+  if ($('#pilihan')) $('#pilihan').textContent = b ? `${b.name} — ${b.author.join(', ')}` : '';
+  if ($('#seek')) $('#seek').value = Math.max(0, k);
+}
+function aturKaca(buka) {
+  simpanan('kaca', buka);
+  const r = $('.rak'), t = $('#kaca');
+  r?.classList.toggle('buka', buka);
+  if (t) t.textContent = buka ? '🔒 Tutup kaca' : '🗝️ Buka kaca';
+}
+function render() {
+  const q = $('#q').value.toLowerCase(), genre = $('#genre').value, y = $('#year').value, lang = $('#lang').value;
+  const hit = books.filter(b => `${b.name} ${b.author} ${b.genre}`.toLowerCase().includes(q) && (!genre || b.genre.includes(genre)) && (!y || b.year.includes(y)) && (!lang || b.lang === lang));
+  const lain = [...new Set(hit.flatMap(b => b.year))].filter(t => !TAHUN.includes(t)).sort();
+  const tingkat = [...TAHUN, ...lain];
+  if (hit.some(b => !b.year.length)) tingkat.push('Tanpa tahun');
+  urutan = []; pilihanKe = -1;
+  const lemari = el('div', 'lemari');
+  tingkat.forEach((t, n) => {
+    const isi = hit.filter(b => t === 'Tanpa tahun' ? !b.year.length : b.year.includes(t));
+    const s = el('section', 'tingkat'), baris = el('div', 'baris');
+    baris.append(...susun(isi, n * 2));
+    s.append(baris, el('span', 'label', t)); lemari.append(s);
+  });
+  const atas = el('div', 'atas'), rak = el('div', 'rak'), geser = el('div', 'ctl'), seek = el('input');
+  atas.append(...hiasan());
+  const pintu = c => { const p = tombol('', () => { bunyi([180, 140], .08); aturKaca(true); }, 'Buka pintu kaca'); p.className = 'pintu ' + c; return p; };
+  rak.append(lemari, tumblr(), pintu('ki'), pintu('ka'), rambat('kiri'), rambat('kanan'));
+  rak.classList.toggle('mati', !!simpanan('lampu-mati'));
+  const ke = k => { if (!urutan.length) return; aturKaca(true); tandai(Math.max(0, Math.min(urutan.length - 1, k))); urutan[pilihanKe][0].scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); };
+  seek.id = 'seek'; seek.type = 'range'; seek.min = 0; seek.max = Math.max(0, urutan.length - 1); seek.value = 0; seek.ariaLabel = 'Geser buku';
+  seek.oninput = () => ke(+seek.value);
+  const kaca = tombol('', () => { bunyi([180, 140], .08); aturKaca(!rak.classList.contains('buka')); }); kaca.id = 'kaca';
+  geser.style.marginTop = '12px';
+  geser.append(kaca, tombol('‹', () => ke(pilihanKe - 1), 'Buku sebelumnya'), seek, tombol('›', () => ke(pilihanKe + 1), 'Buku berikutnya'));
+  const nama = el('p'); nama.id = 'pilihan';
+  $('main').replaceChildren(atas, rak, geser, nama);
+  aturKaca(!!simpanan('kaca')); suasana(); putar();
+  $('#total').textContent = `${hit.length} dari ${books.length} buku`;
+}
+// ---------- dekorasi ----------
+const figur = (kelas, gambar, label, aksi) => { const e = tombol('', () => aksi(e), label); e.className = 'hias ' + kelas; e.innerHTML = gambar; return e; };
+const gbr = (vb, isi) => `<svg viewBox="${vb}" aria-hidden="true">${isi}</svg>`;
+// lampu meja antik: kuningan dan kaca hijau
+const LAMPU = gbr('0 0 82 92', '<path class="cahaya" d="M12 34L2 88h78L70 34z" fill="url(#sinar)"/><defs><linearGradient id="sinar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe19a"/><stop offset="1" stop-color="#ffe19a" stop-opacity="0"/></linearGradient><linearGradient id="emas" x1="0" x2="1"><stop offset="0" stop-color="#8c6a25"/><stop offset=".4" stop-color="#f7e3a1"/><stop offset="1" stop-color="#7a5a1c"/></linearGradient><linearGradient id="hijau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fae84"/><stop offset="1" stop-color="#14503a"/></linearGradient></defs>'
+  + '<path d="M22 90c0-7 8-9 19-9s19 2 19 9z" fill="url(#emas)"/><path d="M38 82V40h6v42z" fill="url(#emas)"/><circle cx="41" cy="62" r="5" fill="url(#emas)"/>'
+  + '<path d="M9 34c0-16 14-22 32-22s32 6 32 22q-32 7-64 0z" fill="url(#hijau)" stroke="#c9a24b" stroke-width="2.5"/><path d="M19 24q8-8 24-7" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="41" cy="11" r="3.5" fill="url(#emas)"/><path d="M63 37v15" stroke="#c9a24b" stroke-width="1.2" stroke-dasharray="1.5 1.5"/><circle cx="63" cy="54" r="2.4" fill="url(#emas)"/>');
+// vas porselen, bunganya bertambah tiap diklik
+const WARNA_BUNGA = ['#c2455a', '#e0a43b', '#f1e3c6', '#8d6bb3', '#d97757', '#e79bb0'];
+function gambarVas(n) {
+  let tangkai = '', bunga = '';
+  for (let i = 0; i < n; i++) {
+    const s = (i % 2 ? 1 : -1) * Math.ceil(i / 2), x = 33 + s * 7.5, y = 16 + Math.abs(s) * 4.5 + (i % 3) * 7, c = WARNA_BUNGA[i % 6];
+    tangkai += `<path d="M33 66Q33 ${y + 22} ${x} ${y}" stroke="#56713e" stroke-width="1.6" fill="none"/><ellipse cx="${(33 + x) / 2}" cy="${y + 22}" rx="6" ry="2.6" fill="#6f8c4d" transform="rotate(${s > 0 ? -35 : 35} ${(33 + x) / 2} ${y + 22})"/>`;
+    bunga += `<g class="${i === n - 1 ? 'bunga' : ''}">` + [0, 72, 144, 216, 288].map(r => `<ellipse cx="${x}" cy="${y - 4.5}" rx="3.6" ry="5" fill="${c}" transform="rotate(${r} ${x} ${y})"/>`).join('') + `<circle cx="${x}" cy="${y}" r="2.6" fill="#6b4a1a"/></g>`;
+  }
+  return gbr('0 0 66 110', tangkai + bunga + '<path d="M23 64h20l-3 8c14 8 12 30 1 36H25c-11-6-13-28 1-36z" fill="#eee4cc" stroke="#a98a55"/><path d="M17 86q16 8 32 0M18 92q15 8 30 0" stroke="#3f5f86" stroke-width="1.6" fill="none"/><circle cx="33" cy="82" r="3" fill="#3f5f86"/><path d="M23 64h20" stroke="#c9a24b" stroke-width="3"/>');
+}
+const KELINCI = gbr('0 0 54 96', '<ellipse cx="20" cy="38" rx="6" ry="18" fill="#efe3d2"/><ellipse cx="34" cy="38" rx="6" ry="18" fill="#efe3d2"/><ellipse cx="20" cy="39" rx="2.5" ry="12" fill="#d9a2a0"/><ellipse cx="34" cy="39" rx="2.5" ry="12" fill="#d9a2a0"/><ellipse cx="27" cy="80" rx="15" ry="16" fill="#efe3d2"/><circle cx="27" cy="60" r="15" fill="#efe3d2"/><circle cx="21" cy="58" r="2.3" fill="#3a2a20"/><circle cx="33" cy="58" r="2.3" fill="#3a2a20"/><circle cx="33" cy="58" r="5.5" fill="none" stroke="#b08d3c" stroke-width="1.3"/><path d="M38 60q5 10 2 18" stroke="#b08d3c" fill="none"/><path d="M25 66h4l-2 2.5z" fill="#c97b7b"/><path d="M19 75l8 4 8-4v10l-8-4-8 4z" fill="#7d2e2e"/>');
+// ----- suasana pagi / malam -----
+function malamkah() { const s = simpanan('mode'); return s ? s === 'malam' : matchMedia('(prefers-color-scheme: dark)').matches; }
+function suasana() {
+  const m = malamkah();
+  document.documentElement.classList.toggle('malam', m);
+  $('.kucing')?.classList.toggle('lelap', m);
+  const h = $('[data-hantu]');
+  if (h) h.innerHTML = HANTU.replace('</svg>', m
+    ? '<path d="M14 54q12-22 30-6l6 10-12-6z" fill="#3b4a7a"/><circle cx="50" cy="59" r="3.5" fill="#fff3b0"/><path d="M4 30a9 9 0 1 0 11 12 11 11 0 0 1-11-12z" fill="#ffe58a"/></svg>'
+    : '<g transform="translate(46 36)"><circle r="6" fill="#f2b632"/><path d="M0-11v3M0 8v3M-11 0h3M8 0h3M-8-8l2 2M6 6l2 2M-8 8l2-2M6-6l2-2" stroke="#f2b632" stroke-width="1.8"/></g></svg>');
+}
+// ----- timer digital -----
+const dua = n => String(n).padStart(2, '0');
+let timer = simpanan('timer') || { habis: 0, sisa: 0 };
+const sisaDetik = () => timer.habis ? Math.max(0, Math.ceil((timer.habis - Date.now()) / 1000)) : timer.sisa;
+const teksTimer = d => d >= 3600 ? `${Math.floor(d / 3600)}:${dua(Math.floor(d / 60) % 60)}:${dua(d % 60)}` : `${dua(Math.floor(d / 60))}:${dua(d % 60)}`;
+const aturTimer = (habis, sisa) => { timer = { habis, sisa }; simpanan('timer', timer); putar(); };
+function putar() {
+  if (timer.habis && sisaDetik() === 0) {
+    aturTimer(0, 0); bunyi([880, 1175, 880, 1175, 880, 1175], .22);
+    const j = $('.jam'); if (j) { gerak(j, 'bunyi'); bicara(j, 'Waktu baca selesai!'); }
+  }
+  const d = new Date(), jalan = timer.habis || timer.sisa, t = jalan ? teksTimer(sisaDetik()) : dua(d.getHours()) + ':' + dua(d.getMinutes());
+  for (const e of document.querySelectorAll('.angka')) e.textContent = t;
+  const l = $('.layar'); if (l) l.textContent = teksTimer(sisaDetik());
+}
+setInterval(putar, 500);
+const JAM = gbr('0 0 92 92', '<path d="M8 40Q46 2 84 40v46H8z" fill="#6b3a1f" stroke="#c9a24b" stroke-width="2"/><circle cx="46" cy="25" r="5" fill="#c9a24b"/><rect x="14" y="44" width="64" height="30" rx="4" fill="#1b130b" stroke="#c9a24b" stroke-width="2"/><text class="angka" x="46" y="66" text-anchor="middle" font-family="Courier New,monospace" font-size="18" font-weight="700" fill="#ffb75e">00:00</text><circle cx="30" cy="81" r="3" fill="#c9a24b"/><circle cx="62" cy="81" r="3" fill="#c9a24b"/><path d="M4 86h84v5H4z" fill="#4a2814"/>');
+function kartu(...isi) {
+  $('.tirai')?.remove();
+  const t = el('div', 'tirai'), k = el('div', 'kartu'); k.append(...isi, tombol('Tutup', () => t.remove())); t.append(k);
+  t.onclick = e => { if (e.target === t) t.remove(); };
+  document.body.append(t); return t;
+}
+function bukaTimer() {
+  const setel = m => { bunyi([660]); aturTimer(0, m * 60); };
+  const pilih = el('div', 'ctl'), atur = el('div', 'ctl'), sendiri = el('div', 'ctl'), isi = el('input');
+  for (const m of [5, 15, 25, 45]) pilih.append(tombol(m + ' mnt', () => setel(m)));
+  isi.type = 'number'; isi.min = 1; isi.max = 600; isi.placeholder = 'menit'; isi.ariaLabel = 'Menit';
+  sendiri.append(isi, tombol('Pasang', () => { const m = Math.min(600, Math.floor(+isi.value)); if (m > 0) setel(m); }));
+  atur.append(
+    tombol('▶ Mulai', () => { if (!timer.habis && timer.sisa) { bunyi([660, 880], .1); aturTimer(Date.now() + timer.sisa * 1000, 0); } }),
+    tombol('❚❚ Jeda', () => { if (timer.habis) aturTimer(0, sisaDetik()); }),
+    tombol('↺ Reset', () => aturTimer(0, 0)));
+  kartu(el('h2', '', 'Timer baca'), el('div', 'layar'), pilih, sendiri, atur); putar();
+}
+// ----- kelinci: pilihkan bacaan hari ini -----
+function bacaanHariIni(acakUlang) {
+  if (!books.length) return;
+  const hari = new Date().toDateString(), lama = simpanan('hari-ini');
+  const belum = books.filter(b => !/finish|selesai|done/i.test(b.status)), kolam = belum.length ? belum : books;
+  let b = !acakUlang && lama?.hari === hari && books.find(x => x.url === lama.url);
+  if (!b) {
+    const lain = kolam.filter(x => x.url !== lama?.url), dari = lain.length ? lain : kolam;
+    b = dari[Math.floor(Math.random() * dari.length)];
+    simpanan('hari-ini', { hari, url: b.url }); bunyi([520, 660, 880], .1);
+  }
+  const img = el('img'); img.src = b.cover; img.alt = ''; img.hidden = !b.cover;
+  const aksi = el('div', 'ctl');
+  const t = kartu(el('p', '', '🐇 Bacaan hari ini'), img, el('h2', '', b.name), el('p', '', b.author.join(', ')), aksi);
+  aksi.append(
+    tombol('Ambil dari rak', () => { t.remove(); aturKaca(true); const x = urutan.find(([, y]) => y === b); x?.[0].scrollIntoView({ block: 'center', inline: 'center' }); ambil(b, x?.[0]); }),
+    tombol('Acak lagi', () => bacaanHariIni(true)));
+}
+function hiasan() {
+  const lampu = figur('lampu' + (simpanan('lampu-mati') ? ' mati' : ''), LAMPU, 'Lampu', e => {
+    const mati = e.classList.toggle('mati'); simpanan('lampu-mati', mati); $('.rak').classList.toggle('mati', mati); bunyi([300], .05); bicara(e, mati ? 'Lampu mati' : 'Lampu nyala');
+  });
+  let n = simpanan('bunga') || 3;
+  const vas = figur('vas', gambarVas(n), 'Vas bunga: tambah bunga', e => {
+    n = n >= 12 ? 1 : n + 1; simpanan('bunga', n); e.innerHTML = gambarVas(n); bunyi([700, 900], .08); bicara(e, n === 1 ? 'Vas dirapikan' : `${n} bunga`);
+  });
+  const hantu = figur('', HANTU, 'Hantu: ganti pagi / malam', e => {
+    const m = !malamkah(); simpanan('mode', m ? 'malam' : 'pagi'); suasana(); gerak(e, 'lompat'); bicara(e, m ? 'Mode malam' : 'Mode pagi');
+  });
+  hantu.dataset.hantu = 1;
+  return [lampu, vas, kucingPutih(), figur('jam', JAM, 'Timer baca', bukaTimer),
+    figur('', KELINCI, 'Kelinci: bacaan hari ini', e => { gerak(e, 'lompat'); bacaanHariIni(); }), hantu];
+}
+// daun rambat bergoyang kalau disentuh
+document.addEventListener('click', e => { const d = e.target.closest?.('.rambat'); if (d) { gerak(d, 'goyang'); bunyi([900, 1100], .05); } });
+// ----- lukisan penulis: taruh foto pilihanmu di folder "penulis" pada repo -----
+const PENULIS = [
+  { nama: 'Fyodor Dostoyevsky', tahun: '1821–1881', foto: ['penulis/dostoyevsky.jpg', 'https://commons.wikimedia.org/wiki/Special:FilePath/Dostoevskij_1872.jpg?width=400'] },
+  { nama: 'Dazai Osamu', tahun: '1909–1948', foto: ['penulis/dazai.jpg'] },
+  { nama: 'Albert Camus', tahun: '1913–1960', foto: ['penulis/camus.jpg'] }
+];
+function lukisan() {
+  const w = $('.lukisan');
+  let i = (simpanan('lukisan') || 0) % PENULIS.length;
+  const tampil = () => {
+    const p = PENULIS[i], kanvas = el('span', 'kanvas'), mono = el('span', 'mono'), img = el('img');
+    mono.append(el('b', '', p.nama.split(' ')[p.nama.startsWith('Dazai') ? 0 : 1][0]), el('span', '', p.nama));
+    let n = 0; img.alt = p.nama; img.onload = () => mono.remove(); img.onerror = () => { if (++n < p.foto.length) img.src = p.foto[n]; else img.remove(); }; img.src = p.foto[0];
+    kanvas.append(img, mono);
+    const nama = el('small', '', `${p.nama} · ${p.tahun}`);
+    w.replaceChildren(kanvas, nama);
+  };
+  w.onclick = () => { i = (i + 1) % PENULIS.length; simpanan('lukisan', i); bunyi([420, 520], .07); gerak(w, 'ganti'); tampil(); };
+  tampil();
+}
+// ---------- ambil buku dari rak ----------
+let pg = null, sedangAmbil = false;
+const jeda = ms => new Promise(r => setTimeout(r, ms));
+const tunggu = (e, kf, ms = 800) => e.animate(kf, { duration: matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : ms, easing: 'cubic-bezier(.4,.1,.2,1)', fill: 'forwards' }).finished;
+function ukuran() {
+  const lebar = Math.floor((innerWidth - 40) / 2);
+  const tinggi = Math.max(240, Math.min(innerHeight - 124, 600));
+  const pw = Math.max(140, Math.min(lebar, Math.round(tinggi * .7)));
+  return { pw, ph: Math.min(tinggi, Math.round(pw * 1.75)) };
+}
+function kerangka(b) {
+  const u = ukuran(), buku = el('div', 'buku' + (u.pw < 260 ? ' kecil' : ''));
+  buku.style.setProperty('--pw', u.pw + 'px'); buku.style.setProperty('--ph', u.ph + 'px');
+  buku.style.setProperty('--tebal', Math.round(Math.min(15, Math.max(3, (b.pages || 250) / 75))) + 'px');
+  buku.style.setProperty('--kulit', warnaUntuk(b.name) || PALET[acakDari(b.name) % PALET.length]);
+  warnaSampul(b, c => buku.style.setProperty('--kulit', c));
+  buku.append(el('div', 'tepi ki'), el('div', 'tepi ka'));
+  return { u, buku };
+}
+function warnaSampul(b, pakai) {
+  if (!b.cover || warnaUntuk(b.name)) return;
+  const img = new Image();
+  img.onload = () => { try { const c = document.createElement('canvas').getContext('2d'); c.drawImage(img, 0, 0, 1, 1); const [r, g, bl] = c.getImageData(0, 0, 1, 1).data; pakai(`rgb(${r * .7 | 0},${g * .7 | 0},${bl * .7 | 0})`); } catch {} };
+  img.src = b.cover;
+}
+function sampulBuku(b) {
+  const s = el('div', 'sampul'), depan = el('div', 'muka3d depan', b.cover ? '' : b.name), dalam = el('div', 'muka3d dalam');
+  if (b.cover) depan.style.backgroundImage = `url("${b.cover}")`;
+  s.append(depan, dalam); return s;
+}
+// buku tertutup terbang ke tengah, lalu sampulnya dibuka menjadi dua halaman
+async function bukaSampul(u, buku, s, dariRect) {
+  const tengah = -u.pw / 2;
+  buku.classList.add('tutup');
+  if (dariRect) {
+    const t = s.getBoundingClientRect(), dx = dariRect.left + dariRect.width / 2 - (t.left + t.width / 2) - tengah, dy = dariRect.top + dariRect.height / 2 - (t.top + t.height / 2);
+    await tunggu(buku, [
+      { transform: `translate(${tengah + dx}px,${dy}px) scale(${Math.max(.1, dariRect.height / u.ph)}) rotateY(20deg)` },
+      { transform: `translate(${tengah + dx * .6}px,${dy * .6 - 40}px) scale(.6) rotateY(360deg)`, offset: .55 },
+      { transform: `translate(${tengah}px,0) scale(1) rotateY(360deg)` }], 1000);
+  } else await tunggu(buku, [{ transform: `translateX(${tengah}px) scale(.85)` }, { transform: `translateX(${tengah}px) scale(1)` }], 450);
+  buku.classList.remove('tutup');
+  const kiri = buku.querySelector('.hal.kiri');
+  kiri.style.visibility = 'hidden';
+  await Promise.all([
+    tunggu(buku, [{ transform: `translateX(${tengah}px)` }, { transform: 'translateX(0)' }], 900),
+    tunggu(s, [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-180deg)' }], 900),
+    jeda(470).then(() => kiri.style.visibility = '')]);
+  s.remove();
+}
+function tutupPanggung() {
+  if (!pg) return;
+  pg.tutup?.(); pg.el.remove(); const a = pg.asal; pg = null;
+  if (a?.isConnected) { a.style.visibility = ''; a.animate([{ transform: 'translateY(-24px)' }, { transform: 'none' }], 450); }
+  tandai(-1);
+}
+function baruPanggung(cls, asal) {
+  pg?.tutup?.(); pg?.el.remove();
+  const p = el('div', 'panggung ' + cls); document.body.append(p);
+  return pg = { el: p, asal };
+}
+function judulHalaman(b) {
+  const d = el('div', 'judul'), img = el('img'); img.src = b.cover; img.alt = ''; img.hidden = !b.cover;
+  d.append(img, el('h2', '', b.name), el('div', '', b.author.join(', '))); return d;
+}
+function isiInfo(b) {
+  const d = el('div', 'info'), dl = el('dl'), aksi = el('div', 'aksi');
+  for (const [k, v] of [['Genre', b.genre.join(', ')], ['Jenis', b.type], ['Bahasa', b.lang], ['Halaman', b.total || b.pages], ['Status', b.status], ['Tahun baca', b.year.join(', ')], ['Rating', b.rating], ['Favorit', b.favorite ? '❤️ Ya' : '']])
+    if (v) dl.append(el('dt', '', k), el('dd', '', String(v)));
+  d.append(el('h2', '', b.name), el('div', '', b.author.join(', ')), dl);
+  if (b.total) { const p = el('progress'); p.max = b.total; p.value = b.read ?? 0; d.append(p, el('div', '', `${b.read ?? 0} dari ${b.total} halaman`)); }
+  const lanjut = simpanan('pos:baca:' + b.url);
+  aksi.append(tombol(lanjut ? `📖 Lanjut baca · hal ${lanjut.hal}` : '📖 Baca', () => baca(b)), tombol('🎧 Dengarkan', () => { tutupPanggung(); dengar(b); }));
+  const a = el('a', 'btn', 'Notion'); a.href = b.url; a.target = '_blank'; a.rel = 'noopener'; aksi.append(a);
+  d.append(aksi); return d;
+}
+// animasi 3D di rak dulu (buku ditarik dan diputar), baru terbang dan terbuka
+async function ambil(b, asal) {
+  if (sedangAmbil) return;
+  sedangAmbil = true;
+  try {
+    const k = urutan.findIndex(([e]) => e === asal);
+    let rect = null;
+    if (asal?.isConnected) {
+      asal.style.visibility = '';
+      if (!asal.classList.contains('on')) { tandai(k); bunyi([240, 300], .06); await jeda(750); }
+      else await jeda(150);
+      rect = (asal.querySelector('.k > i') || asal).getBoundingClientRect();
+    }
+    const p = baruPanggung('', asal), { u, buku } = kerangka(b);
+    const kiri = el('div', 'hal kiri'), kanan = el('div', 'hal kanan'), s = sampulBuku(b);
+    kiri.append(judulHalaman(b)); kanan.append(isiInfo(b)); s.lastChild.append(judulHalaman(b));
+    buku.append(kiri, kanan, s);
+    const bar = el('div', 'bar'); bar.append(el('div'), tombol('✕', tutupPanggung, 'Kembalikan ke rak'));
+    const nav = el('div', 'nav'), ganti = n => { const x = urutan[n]; if (!x || sedangAmbil) return; if (asal) asal.style.visibility = ''; tutupPanggung(); ambil(x[1], x[0]); };
+    nav.append(tombol('‹', () => ganti(k - 1), 'Buku sebelumnya'), el('span', '', k < 0 ? '' : `${k + 1} / ${urutan.length}`), tombol('›', () => ganti(k + 1), 'Buku berikutnya'));
+    p.el.append(bar, buku, nav);
+    p.el.onclick = e => { if (e.target === p.el) tutupPanggung(); };
+    if (asal) asal.style.visibility = 'hidden';
+    await bukaSampul(u, buku, s, rect);
+  } finally { sedangAmbil = false; }
+}
+onkeydown = e => {
+  if (e.target.matches('input,select')) return;
+  if (e.key === 'Escape') { if ($('.tirai')) $('.tirai').remove(); else if (pg) tutupPanggung(); else kecilkan(); }
+  if (e.key === 'ArrowRight') pg?.maju?.(1);
+  if (e.key === 'ArrowLeft') pg?.maju?.(-1);
+};
+document.addEventListener('click', e => { if (!pg && !e.target.closest('.lemari,.ctl,.atas,.tirai,.pemutar,.mini,.panggung') && pilihanKe >= 0) tandai(-1); });
+// ---------- pembaca ebook ----------
+const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
+const JSZIP = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm';
+// file yang dipilih dari perangkat disimpan di browser ini saja (tidak diunggah ke mana pun)
+function gudang(mode, aksi) {
+  return new Promise((ok, gagal) => {
+    const o = indexedDB.open('rakbuku', 1);
+    o.onupgradeneeded = () => o.result.createObjectStore('file');
+    o.onerror = () => gagal(o.error);
+    o.onsuccess = () => { const r = aksi(o.result.transaction('file', mode).objectStore('file')); r.onsuccess = () => ok(r.result); r.onerror = () => gagal(r.error); };
+  });
+}
+const langsung = u => u.replace(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/(?:blob|raw)\//, 'https://raw.githubusercontent.com/$1/').replace('//www.dropbox.com/', '//dl.dropboxusercontent.com/');
+const BOLEH = new Set('P H1 H2 H3 H4 H5 H6 BLOCKQUOTE UL OL LI EM I STRONG B U SUP SUB BR HR DIV SECTION SPAN TABLE TBODY TR TD TH PRE IMG'.split(' '));
+// salin hanya teks & gambar; skrip dan atribut dari file dibuang
+function bersih(node, gambar) {
+  if (node.nodeType === 3) return document.createTextNode(node.nodeValue);
+  if (node.nodeType !== 1) return null;
+  const tag = node.nodeName.toUpperCase();
+  if (tag === 'SCRIPT' || tag === 'STYLE') return null;
+  if (tag === 'IMG' || tag === 'IMAGE') {
+    const src = gambar?.(node.getAttribute('src') || node.getAttribute('xlink:href') || node.getAttribute('href') || '');
+    if (!src) return null;
+    const i = el('img'); i.src = src; i.alt = ''; return i;
+  }
+  const e = BOLEH.has(tag) ? document.createElement(tag) : document.createDocumentFragment();
+  for (const c of node.childNodes) { const x = bersih(c, gambar); if (x) e.append(x); }
+  return e;
+}
+async function bukaEpub(buf) {
+  const JSZip = (await import(JSZIP)).default, zip = await JSZip.loadAsync(buf);
+  const xml = async p => new DOMParser().parseFromString(await zip.file(p).async('string'), 'application/xml');
+  const gabung = (base, rel) => decodeURIComponent(new URL(rel, 'http://x/' + base).pathname.slice(1));
+  const opfPath = (await xml('META-INF/container.xml')).querySelector('rootfile').getAttribute('full-path');
+  const opf = await xml(opfPath), item = {};
+  for (const i of opf.querySelectorAll('manifest > item')) item[i.getAttribute('id')] = { path: gabung(opfPath, i.getAttribute('href')), props: i.getAttribute('properties') || '', type: i.getAttribute('media-type') };
+  // judul bab dari daftar isi (EPUB 3 nav atau EPUB 2 ncx)
+  const judul = {}, nav = Object.values(item).find(i => i.props.split(' ').includes('nav')), ncx = Object.values(item).find(i => i.type === 'application/x-dtbncx+xml');
+  if (nav) for (const a of (await xml(nav.path)).querySelectorAll('nav a[href]')) judul[gabung(nav.path, a.getAttribute('href'))] ??= a.textContent.trim();
+  else if (ncx) for (const n of (await xml(ncx.path)).querySelectorAll('navPoint')) judul[gabung(ncx.path, n.querySelector('content').getAttribute('src'))] ??= n.querySelector('text').textContent.trim();
+  const bab = [], urls = [];
+  for (const r of opf.querySelectorAll('spine > itemref')) {
+    const it = item[r.getAttribute('idref')]; if (!it || !zip.file(it.path)) continue;
+    const doc = new DOMParser().parseFromString(await zip.file(it.path).async('string'), 'text/html');
+    const peta = {};
+    for (const img of doc.querySelectorAll('img,image')) {
+      const src = img.getAttribute('src') || img.getAttribute('xlink:href') || img.getAttribute('href'); if (!src) continue;
+      const f = zip.file(gabung(it.path, src));
+      if (f) { const blob = await f.async('blob'); peta[src] = URL.createObjectURL(/\.svg$/i.test(f.name) ? blob.slice(0, blob.size, 'image/svg+xml') : blob); urls.push(peta[src]); }
+    }
+    const isi = bersih(doc.body, s => peta[s]);
+    if (!isi.textContent.trim() && !isi.querySelector('img')) continue;
+    bab.push({ judul: judul[it.path] || '', isi });
+  }
+  if (!bab.length) throw new Error('EPUB kosong atau terkunci DRM');
+  return { bab, buang: () => urls.forEach(URL.revokeObjectURL) };
+}
+function bukaTeks(buf) {
+  const teks = new TextDecoder().decode(buf), bab = [];
+  let kini;
+  const baru = judul => bab.push(kini = { judul, isi: document.createDocumentFragment() });
+  if (/<(html|body|p)[\s>]/i.test(teks.slice(0, 5000))) {
+    const body = new DOMParser().parseFromString(teks, 'text/html').body;
+    let root = body; while (root.children.length === 1 && root.firstElementChild.children.length) root = root.firstElementChild;
+    for (const n of root.childNodes) {
+      const x = bersih(n); if (!x) continue;
+      if (!kini || /^H[12]$/.test(n.nodeName)) baru(/^H[12]$/.test(n.nodeName) ? n.textContent.trim() : '');
+      kini.isi.append(x);
+    }
+  } else for (const par of teks.replace(/\r/g, '').split(/\n\s*\n/)) {
+    const t = par.trim().replace(/\n/g, ' '); if (!t) continue;
+    const kepala = t.length < 70 && /^(chapter|bab|letter|stave|part|bagian|prologue?|epilog(ue)?)\b/i.test(t);
+    if (!kini || kepala) baru(kepala ? t : '');
+    kini.isi.append(el(kepala ? 'h2' : 'p', '', t));
+  }
+  if (!bab.length) throw new Error('Berkas kosong');
+  return { bab };
+}
+async function muat(buf) {
+  const awal = new TextDecoder().decode(buf.slice(0, 5));
+  if (awal.startsWith('%PDF')) {
+    const lib = await import(PDFJS + 'pdf.min.mjs');
+    // worker lintas domain harus lewat blob
+    lib.GlobalWorkerOptions.workerSrc ||= URL.createObjectURL(new Blob([`import "${PDFJS}pdf.worker.min.mjs";`], { type: 'text/javascript' }));
+    const pdf = await lib.getDocument({ data: buf }).promise;
+    return { pdf, buang: () => pdf.destroy() };
+  }
+  return awal.startsWith('PK') ? bukaEpub(buf) : bukaTeks(buf);
+}
+function halamanPesan(b, pesan) {
+  const box = el('div', 'pesan'), pilih = el('input'), aksi = el('div', 'ctl');
+  pilih.type = 'file'; pilih.accept = '.pdf,.epub,.txt,.html'; pilih.hidden = true;
+  pilih.onchange = async () => { const f = pilih.files[0]; if (!f) return; try { await gudang('readwrite', s => s.put(f, b.url)); } catch {} baca(b, f); };
+  aksi.append(tombol('📂 Pilih file ebook', () => pilih.click()));
+  const drive = b.ebook.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/);
+  if (drive) aksi.append(tombol('Pratinjau Drive', () => { const f = el('iframe', 'pdf'); f.src = `https://drive.google.com/file/d/${drive[1]}/preview`; box.replaceWith(f); }));
+  else if (/^https:/.test(b.ebook)) { const a = el('a', 'btn', 'Buka tautan'); a.href = b.ebook; a.target = '_blank'; a.rel = 'noopener'; aksi.append(a); }
+  aksi.append(tombol('‹ Info buku', () => { const a = pg?.asal; tutupPanggung(); ambil(b, a); }));
+  box.append(el('h2', '', b.name), el('p', '', pesan), aksi, pilih);
+  return box;
+}
+async function baca(b, file) {
+  const asal = pg?.asal, p = baruPanggung('baca', asal);
+  p.el.append(el('p', '', 'Membuka buku…'));
+  let sumber;
+  try {
+    file ??= await gudang('readonly', s => s.get(b.url)).catch(() => null);
+    if (file) sumber = await muat(await file.arrayBuffer());
+    else {
+      if (!/^https:/.test(b.ebook) || b.ebook === b.url) throw new Error('kosong');
+      if (/drive\.google\.com/.test(b.ebook)) throw new Error('drive');
+      const r = await fetch(langsung(b.ebook)); if (!r.ok) throw new Error(r.status);
+      sumber = await muat(await r.arrayBuffer());
+    }
+  } catch (e) {
+    if (pg !== p) return;
+    console.warn(e);
+    const pesan = file ? 'File ini tidak bisa dibaca. Coba PDF, EPUB (tanpa DRM), atau TXT.'
+      : e.message === 'kosong' ? (b.ebook === b.url ? 'Ebook diunggah ke Notion, jadi tidak disalin ke situs publik. Pilih file yang sama dari perangkatmu.' : 'Belum ada tautan di kolom "Ebook". Kamu juga bisa memilih file dari perangkat.')
+      : 'Tautan ini tidak mengizinkan dibaca langsung dari halaman lain (misalnya Google Drive). Unduh lalu pilih filenya di sini.';
+    p.el.replaceChildren(halamanPesan(b, pesan)); return;
+  }
+  if (pg !== p) return sumber.buang?.();
+  await tampil(b, p, sumber, !!file);
+}
+async function tampil(b, p, sumber, dariFile) {
+  const { u, buku } = kerangka(b), { pw, ph } = u, pdf = sumber.pdf, dasarKelas = buku.className, tepi = [...buku.children];
+  const padX = Math.max(10, pw * .09 | 0), tw = pw - padX * 2, th = ph - 58, sela = 48, skala = Math.min(1, Math.max(.72, pw / 320));
+  const kunci = 'pos:baca:' + b.url, kunciTanda = 'tanda:' + b.url;
+  let set = simpanan('setelan-baca') || { huruf: 1, tema: 'krem' };
+  const kunciSt = 'stabilo:' + b.url, coretan = () => simpanan(kunciSt) || [];
+  let menyapu = false, pilihanTeks = null;
+  let hal = 0, total = 0, bab = [], sibuk = false, menu = null, hidup = true;
+  const kiri = el('div', 'hal kiri'), kanan = el('div', 'hal kanan'), nomor = el('span'), bar = el('div', 'bar'), nav = el('div', 'nav');
+  const ukur = el('div'); ukur.style.cssText = `position:fixed;left:-9999px;top:0;width:${tw}px;height:${th}px;visibility:hidden`;
+  const pakaiSetelan = () => { buku.className = `${dasarKelas} ${set.tema}${menyapu ? ' menyapu' : ''}`; buku.style.setProperty('--fs', [12.5, 14.5, 17, 20][set.huruf] * skala + 'px'); buku.style.setProperty('--th', th + 'px'); };
+  const kolom = c => { const d = el('div', 'isi'); d.style.cssText = `width:${tw}px;column-width:${tw}px;column-gap:${sela}px`; d.lang = b.lang === 'English' ? 'en' : 'id'; d.append(c.isi.cloneNode(true)); d.dataset.bab = c.ke ?? sumber.bab.indexOf(c); warnaiTeks(d); return d; };
+  // stabilo disimpan sebagai posisi karakter di dalam bab
+  function warnaiTeks(d) {
+    for (const h of coretan()) {
+      if (h.bab !== +d.dataset.bab) continue;
+      const w = document.createTreeWalker(d, NodeFilter.SHOW_TEXT), daftarTeks = [];
+      for (let t; (t = w.nextNode());) daftarTeks.push(t);
+      let n = 0;
+      for (let t of daftarTeks) {
+        const a = Math.max(0, h.s - n), z = Math.min(t.length, h.e - n); n += t.length;
+        if (z <= a) continue;
+        if (z < t.length) t.splitText(z);
+        if (a > 0) t = t.splitText(a);
+        const m = el('mark'); m.dataset.id = h.id; m.style.setProperty('--s', h.warna); t.before(m); m.append(t);
+      }
+    }
+  }
+  async function hitung() {
+    if (pdf) { total = pdf.numPages; return; }
+    p.el.append(ukur); ukur.style.setProperty('--fs', buku.style.getPropertyValue('--fs')); ukur.style.setProperty('--th', th + 'px');
+    total = 0; bab = [];
+    for (const c of sumber.bab) {
+      const d = kolom({ ...c, ke: bab.length }); ukur.replaceChildren(d);
+      await Promise.all([...d.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
+      const n = Math.max(1, Math.round((d.scrollWidth + sela) / (tw + sela)));
+      bab.push({ ...c, ke: bab.length, mulai: total, n }); total += n;
+      if (bab.length % 8 === 0) await new Promise(r => setTimeout(r));
+    }
+    ukur.remove();
+  }
+  const babDari = k => Math.max(0, bab.findLastIndex(c => c.mulai <= k));
+  const gambarPdf = new Map();
+  function isiHalaman(k) {
+    const f = document.createDocumentFragment();
+    if (k < 0 || k >= total) return f;
+    if (pdf) {
+      const c = el('canvas'); f.append(c);
+      if (!gambarPdf.has(k)) gambarPdf.set(k, pdf.getPage(k + 1).then(async page => {
+        const v0 = page.getViewport({ scale: 1 }), v = page.getViewport({ scale: Math.min(pw / v0.width, ph / v0.height) * Math.min(2, devicePixelRatio || 1) });
+        const s = document.createElement('canvas'); s.width = v.width; s.height = v.height;
+        await page.render({ canvasContext: s.getContext('2d'), viewport: v }).promise; return s;
+      }));
+      const lapis = el('div'); lapis.style.cssText = 'position:absolute;inset:0'; lapis.dataset.hal = k; f.append(lapis);
+      gambarPdf.get(k).then(s => {
+        c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0);
+        const sk = Math.min(pw / s.width, ph / s.height), w = s.width * sk, h = s.height * sk;
+        lapis.style.cssText = `position:absolute;left:${(pw - w) / 2}px;top:${(ph - h) / 2}px;width:${w}px;height:${h}px`;
+        for (const x of coretan()) if (x.k === k) lapis.append(kotakCoret(x));
+      }).catch(() => {});
+      return f;
+    }
+    const i = babDari(k), c = bab[i], klip = el('div', 'klip'), d = kolom(c);
+    klip.style.cssText = `left:${padX}px;top:34px;width:${tw}px;height:${th}px`;
+    d.style.transform = `translateX(${-(k - c.mulai) * (tw + sela)}px)`; klip.append(d);
+    f.append(el('div', 'kepala', k % 2 === 0 ? b.name : c.judul || b.name), klip, el('div', 'nomor', String(k + 1)));
+    return f;
+  }
+  const langkah = 2;
+  const rapikan = k => { k = Math.max(0, Math.min(total - 1, k)); return k - k % 2; };
+  const kotakCoret = x => { const d = el('div', 'coret'); d.dataset.id = x.id; d.style.cssText = `left:${x.x * 100}%;top:${x.y * 100}%;width:${x.w * 100}%;height:${x.h * 100}%;--s:${x.warna}`; return d; };
+  const tanda = () => simpanan(kunciTanda) || [];
+  // posisi disimpan sebagai bab + pecahan, supaya tetap pas saat ukuran huruf berubah
+  const posisi = k => { if (pdf) return { k, hal: k + 1 }; const i = babDari(k); return { i, f: (k - bab[i].mulai) / bab[i].n, hal: k + 1 }; };
+  const dariPosisi = x => !x ? 0 : pdf ? x.k ?? 0 : bab[x.i] ? bab[x.i].mulai + Math.round(x.f * bab[x.i].n) : 0;
+  const diSini = x => rapikan(dariPosisi(x)) === hal;
+  function status() {
+    nomor.textContent = `Halaman ${hal + 1}${hal + 1 < total ? '–' + (hal + 2) : ''} dari ${total}`;
+    const ada = tanda().some(diSini);
+    buku.querySelector('.pita')?.remove(); if (ada) buku.append(el('div', 'pita'));
+    tBook.classList.toggle('aktif', ada); tBook.setAttribute('aria-pressed', ada);
+    simpanan(kunci, posisi(hal));
+  }
+  function tunjuk(k) {
+    hal = rapikan(k);
+    tutupWarna(); kiri.replaceChildren(isiHalaman(hal)); kanan.replaceChildren(isiHalaman(hal + 1));
+    status();
+  }
+  async function maju(arah) {
+    const baru = hal + arah * langkah;
+    if (sibuk || baru < 0 || baru >= total) return;
+    sibuk = true; tutupMenu(); buku.querySelector('.pita')?.remove();
+    const lembar = el('div', 'balik'), depan = el('div', 'muka3d depan'), dalam = el('div', 'muka3d dalam');
+    lembar.append(depan, dalam);
+    if (arah > 0) { depan.append(isiHalaman(hal + 1)); dalam.append(isiHalaman(baru)); kanan.replaceChildren(isiHalaman(baru + 1)); }
+    else { depan.append(isiHalaman(baru + 1)); dalam.append(isiHalaman(hal)); kiri.replaceChildren(isiHalaman(baru)); }
+    buku.append(lembar);
+    const dari = arah > 0 ? 0 : -180;
+    await tunggu(lembar, [{ transform: `rotateY(${dari}deg)` }, { transform: `rotateY(${-180 - dari}deg)` }], 700);
+    if (!hidup) return;
+    tunjuk(baru); lembar.remove(); sibuk = false;
+  }
+  const tutupMenu = () => { menu?.remove(); menu = null; };
+  function bukaMenu(nama, isi) {
+    const sama = menu?.dataset.nama === nama; tutupMenu(); if (sama) return;
+    menu = el('div', 'menu'); menu.dataset.nama = nama; isi(menu); p.el.append(menu);
+  }
+  const baris = (teks, k, aktif) => { const t = tombol('', () => { tutupMenu(); tunjuk(k); }); t.append(el('span', '', teks), el('span', '', String(k + 1))); if (aktif) t.className = 'aktif'; return t; };
+  // ----- stabilo -----
+  const WARNA_STABILO = ['#f6d34a99', '#8fd18a99', '#8cc4f099', '#f29ab899'];
+  let pop = null;
+  const tutupWarna = () => { pop?.remove(); pop = null; };
+  const simpanCoret = x => { simpanan(kunciSt, x); tutupWarna(); getSelection().removeAllRanges(); tunjuk(hal); };
+  function popWarna(isi) { tutupWarna(); pop = el('div', 'warna'); pop.onpointerdown = e => e.preventDefault(); pop.append(...isi); p.el.append(pop); }
+  const popHapus = id => { const t = tombol('Hapus stabilo', () => simpanCoret(coretan().filter(x => x.id !== id))); t.className = 'teks'; popWarna([t]); };
+  function halamanTeks(x) {
+    const c = bab[x.bab]; if (!c) return 0;
+    p.el.append(ukur); const d = kolom(c); ukur.replaceChildren(d);
+    const m = d.querySelector(`mark[data-id="${x.id}"]`);
+    const k = c.mulai + (m ? Math.max(0, Math.floor((m.getClientRects()[0].left - d.getBoundingClientRect().left + 1) / (tw + sela))) : 0);
+    ukur.remove(); return k;
+  }
+  const posisiDi = (isi, node, off) => { const r = document.createRange(); r.setStart(isi, 0); r.setEnd(node, off); return r.toString().length; };
+  function cekPilihan() {
+    if (pg !== p) return document.removeEventListener('selectionchange', cekPilihan);
+    const s = getSelection();
+    if (pdf || s.isCollapsed || !s.rangeCount) return;
+    const r = s.getRangeAt(0), isi = (r.startContainer.parentElement || r.startContainer).closest?.('.isi');
+    if (!isi || !buku.contains(isi)) return;
+    const akhir = (r.endContainer.nodeType === 1 ? r.endContainer : r.endContainer.parentElement).closest('.isi');
+    const a = posisiDi(isi, r.startContainer, r.startOffset);
+    const z = akhir && akhir.dataset.bab === isi.dataset.bab ? posisiDi(akhir, r.endContainer, r.endOffset) : a + r.toString().length;
+    if (z <= a) return;
+    pilihanTeks = { bab: +isi.dataset.bab, s: a, e: z, teks: s.toString().trim().replace(/\s+/g, ' ').slice(0, 40) };
+    popWarna(WARNA_STABILO.map((w, n) => { const t = tombol('', () => simpanCoret([...coretan(), { ...pilihanTeks, id: String(Date.now()), warna: w }]), 'Stabilo warna ' + (n + 1)); t.style.setProperty('--s', w); return t; }));
+  }
+  let warnaPdf = WARNA_STABILO[0];
+  const modeStabilo = () => {
+    menyapu = !menyapu; tStabilo.classList.toggle('aktif', menyapu); pakaiSetelan(); tutupWarna(); tutupMenu();
+    if (!menyapu) return;
+    if (!pdf) return popWarna([el('span', '', 'Blok teksnya, lalu pilih warna')]);
+    popWarna([el('span', '', 'Seret di halaman'), ...WARNA_STABILO.map(w => { const t = tombol('', () => warnaPdf = w, 'Warna stabilo'); t.style.setProperty('--s', w); return t; })]);
+  };
+  const tStabilo = tombol('🖍', modeStabilo, 'Stabilo');
+  const daftar = () => bukaMenu('isi', async m => {
+    const t = tanda();
+    if (t.length) { m.append(el('h4', '', 'Bookmark')); for (const x of t) m.append(baris('🔖 Halaman ' + (dariPosisi(x) + 1), dariPosisi(x))); }
+    const st = coretan();
+    if (st.length) {
+      m.append(el('h4', '', 'Stabilo'));
+      for (const x of st) { const k = pdf ? x.k : halamanTeks(x); const br = baris('🖍 ' + (x.teks || 'Sorotan'), k); br.firstChild.style.background = x.warna; m.append(br); }
+    }
+    m.append(el('h4', '', 'Daftar isi'));
+    if (!pdf) return bab.forEach((c, i) => { if (c.judul) m.append(baris(c.judul, c.mulai, i === babDari(hal))); });
+    const outline = await pdf.getOutline().catch(() => null);
+    if (!outline) return m.append(el('p', '', 'PDF ini tidak punya daftar isi'));
+    for (const o of outline) {
+      const d = typeof o.dest === 'string' ? await pdf.getDestination(o.dest) : o.dest;
+      if (d) m.append(baris(o.title, await pdf.getPageIndex(d[0])));
+    }
+  });
+  const cari = () => bukaMenu('cari', m => {
+    const q = el('input'), hasil = el('div'); q.type = 'search'; q.placeholder = 'Cari di buku ini, lalu Enter'; m.append(q, hasil);
+    q.onchange = async () => {
+      const kata = q.value.trim().toLowerCase(); hasil.replaceChildren(); if (kata.length < 2) return;
+      let n = 0; const tambah = (cuplik, k) => { if (n++ < 40) hasil.append(baris(cuplik, k)); };
+      if (pdf) for (let k = 0; k < total && n < 40; k++) {
+        const t = (await (await pdf.getPage(k + 1)).getTextContent()).items.map(x => x.str).join(' '), i = t.toLowerCase().indexOf(kata);
+        if (i >= 0) tambah('…' + t.slice(Math.max(0, i - 20), i + 30) + '…', k);
+      } else {
+        p.el.append(ukur);
+        for (const c of bab) {
+          if (n >= 40) break;
+          if (!c.isi.textContent.toLowerCase().includes(kata)) continue;
+          const d = kolom(c); ukur.replaceChildren(d);
+          const w = document.createTreeWalker(d, NodeFilter.SHOW_TEXT);
+          for (let t; (t = w.nextNode()) && n < 40;) {
+            const i = t.nodeValue.toLowerCase().indexOf(kata); if (i < 0) continue;
+            const r = document.createRange(); r.setStart(t, i); r.setEnd(t, i + 1);
+            const k = c.mulai + Math.floor((r.getBoundingClientRect().left - d.getBoundingClientRect().left + 1) / (tw + sela));
+            tambah('…' + t.nodeValue.slice(Math.max(0, i - 20), i + 30) + '…', k);
+          }
+        }
+        ukur.remove();
+      }
+      if (!n) hasil.append(el('p', '', 'Tidak ditemukan'));
+    };
+    setTimeout(() => q.focus());
+  });
+  const tampilan = () => bukaMenu('aa', m => {
+    const huruf = el('div', 'pilih'), tema = el('div', 'pilih');
+    const ubah = async (k, v) => {
+      if (sibuk) return;
+      const pos = posisi(hal); set[k] = v; simpanan('setelan-baca', set); pakaiSetelan();
+      if (k === 'huruf' && !pdf) { sibuk = true; await hitung(); sibuk = false; }
+      tunjuk(dariPosisi(pos)); tutupMenu(); tampilan();
+    };
+    if (!pdf) [11, 13, 15, 18].forEach((s, i) => { const t = tombol('A', () => ubah('huruf', i), 'Ukuran huruf ' + (i + 1)); t.style.fontSize = s + 'px'; if (set.huruf === i) t.className = 'aktif'; huruf.append(t); });
+    for (const [n, v] of [['Putih', 'putih'], ['Krem', 'krem'], ['Gelap', 'gelap']]) { const t = tombol(n, () => ubah('tema', v)); if (set.tema === v) t.className = 'aktif'; tema.append(t); }
+    m.append(huruf, tema);
+  });
+  const tBook = tombol('🔖', () => {
+    const t = tanda(), baru = t.filter(x => !diSini(x));
+    if (baru.length === t.length) baru.push(posisi(hal));
+    simpanan(kunciTanda, baru.sort((x, y) => dariPosisi(x) - dariPosisi(y))); tutupMenu(); status();
+  }, 'Bookmark halaman ini');
+  const kananBar = el('div');
+  kananBar.append(tombol('☰', daftar, 'Daftar isi dan bookmark'), tombol('🔍', cari, 'Cari'), tombol('Aa', tampilan, 'Tampilan'), tStabilo, tBook);
+  if (dariFile) kananBar.append(tombol('⏏', async () => { await gudang('readwrite', s => s.delete(b.url)).catch(() => {}); baca(b); }, 'Lepas file dari perangkat ini'));
+  bar.append(tombol('✕', tutupPanggung, 'Kembalikan ke rak'), kananBar);
+  nav.append(tombol('‹', () => maju(-1), 'Halaman sebelumnya'), nomor, tombol('›', () => maju(1), 'Halaman berikutnya'));
+  p.tutup = () => { hidup = false; document.removeEventListener('selectionchange', cekPilihan); sumber.buang?.(); };
+  p.maju = maju;
+  pakaiSetelan(); await hitung(); if (pg !== p) return;
+  hal = rapikan(dariPosisi(simpanan(kunci)));
+  const s = sampulBuku(b); s.lastChild.append(isiHalaman(hal));
+  kiri.append(isiHalaman(hal)); kanan.append(isiHalaman(hal + 1));
+  buku.append(...tepi, kiri, kanan, s); p.el.replaceChildren(bar, buku, nav);
+  await bukaSampul(u, buku, s);
+  if (pg !== p) return;
+  tunjuk(hal);
+  // klik halaman kanan = maju, kiri = mundur; di layar sentuh bisa digeser
+  let awal = null, kotak = null;
+  const titik = (e, lapis) => { const r = lapis.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
+  buku.onpointerdown = e => {
+    awal = { x: e.clientX, y: e.clientY, pilih: !getSelection().isCollapsed };
+    const lapis = pdf && menyapu && e.target.closest('.hal')?.querySelector('[data-hal]');
+    if (lapis) { const [x, y] = titik(e, lapis); kotak = { lapis, x, y, d: el('div', 'coret') }; kotak.d.style.setProperty('--s', warnaPdf); lapis.append(kotak.d); buku.setPointerCapture(e.pointerId); }
+  };
+  buku.onpointermove = e => {
+    if (!kotak) return;
+    const [x, y] = titik(e, kotak.lapis);
+    kotak.r = { x: Math.min(x, kotak.x), y: Math.min(y, kotak.y), w: Math.abs(x - kotak.x), h: Math.abs(y - kotak.y) };
+    Object.assign(kotak.d.style, { left: kotak.r.x * 100 + '%', top: kotak.r.y * 100 + '%', width: kotak.r.w * 100 + '%', height: kotak.r.h * 100 + '%' });
+  };
+  buku.onpointerup = e => {
+    if (!awal) return;
+    const dx = e.clientX - awal.x, gerakan = Math.hypot(dx, e.clientY - awal.y), dipilih = awal.pilih; awal = null;
+    if (kotak) {
+      const { r, d, lapis } = kotak; kotak = null;
+      if (r && r.w > .02 && r.h > .005) simpanan(kunciSt, [...coretan(), { ...r, k: +lapis.dataset.hal, id: d.dataset.id = String(Date.now()), warna: warnaPdf }]);
+      else { d.remove(); const x = e.target.closest?.('.coret[data-id]') || document.elementFromPoint(e.clientX, e.clientY)?.closest('.coret[data-id]'); if (x) popHapus(x.dataset.id); }
+      return;
+    }
+    const m = e.target.closest('mark,.coret');
+    if (m && gerakan < 6 && getSelection().isCollapsed) return popHapus(m.dataset.id);
+    if (menyapu || dipilih || !getSelection().isCollapsed) return;
+    const r = buku.getBoundingClientRect();
+    if (e.pointerType === 'touch' && Math.abs(dx) > 40) maju(dx < 0 ? 1 : -1);
+    else if (gerakan < 6) { tutupWarna(); maju(e.clientX > r.left + r.width / 2 ? 1 : -1); }
+  };
+  document.addEventListener('selectionchange', cekPilihan);
+}
+// ---------- pemutar audiobook ----------
+const au = new Audio();
+let putaran = { b: null, acak: false, ulang: false, punya: [], embed: '' }, tidur;
+const waktu = t => !isFinite(t) ? '0:00' : (t >= 3600 ? Math.floor(t / 3600) + ':' + dua(Math.floor(t / 60) % 60) : Math.floor(t / 60)) + ':' + dua(Math.floor(t % 60));
+const bisaDiputar = () => books.filter(b => b.audio || putaran.punya.includes('audio:' + b.url));
+async function muatAudio(b, main) {
+  au.pause(); au.removeAttribute('src'); au.load();
+  putaran.b = b; putaran.embed = ''; putaran.pesan = '';
+  const file = await gudang('readonly', s => s.get('audio:' + b.url)).catch(() => null);
+  if (putaran.b !== b) return;
+  const yt = b.audio.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=)([\w-]{11})/), sp = b.audio.match(/open\.spotify\.com\/(?:intl-\w+\/)?(episode|show|track|album|playlist)\/(\w+)/);
+  if (file) au.src = URL.createObjectURL(file);
+  else if (yt) putaran.embed = `https://www.youtube.com/embed/${yt[1]}`;
+  else if (sp) putaran.embed = `https://open.spotify.com/embed/${sp[1]}/${sp[2]}`;
+  else if (/drive\.google\.com/.test(b.audio) || b.audio === b.url) putaran.pesan = 'Tautan ini tidak bisa diputar langsung. Unduh audionya lalu pilih filenya di sini.';
+  else if (/^https:/.test(b.audio)) au.src = langsung(b.audio);
+  else putaran.pesan = 'Buku ini belum punya audio.';
+  if (au.src) {
+    au.addEventListener('loadedmetadata', () => { const t = simpanan('pos:audio:' + b.url); if (t && t < au.duration - 5) au.currentTime = t; }, { once: true });
+    if (main) au.play().catch(() => {});
+  }
+}
+const mainkan = () => au.paused ? au.play().catch(() => {}) : au.pause();
+function pindah(arah) {
+  const d = bisaDiputar(); if (!d.length) return;
+  const i = d.indexOf(putaran.b);
+  const j = putaran.acak && d.length > 1 ? (i + 1 + Math.floor(Math.random() * (d.length - 1))) % d.length : (i + arah + d.length) % d.length;
+  muatAudio(d[j], true).then(gambarPemutar);
+}
+function kecilkan() {
+  const p = $('.pemutar'); if (!p) return;
+  p.remove(); if (au.src) mini();
+}
+function mini() {
+  $('.mini')?.remove();
+  const b = putaran.b; if (!b) return;
+  const m = el('div', 'mini'), img = el('img'), nama = el('span', '', `${b.name} · ${b.author.join(', ')}`), pp = tombol(au.paused ? '▶' : '❚❚', mainkan, 'Putar / jeda');
+  img.src = b.cover; img.alt = ''; pp.className = 'pp'; nama.onclick = () => dengar(b);
+  m.append(img, nama, pp, tombol('✕', () => { au.pause(); m.remove(); }, 'Tutup pemutar')); document.body.append(m);
+}
+async function dengar(b) {
+  $('.mini')?.remove();
+  putaran.punya = await gudang('readonly', s => s.getAllKeys()).catch(() => []);
+  if (putaran.b !== b || (!au.src && !putaran.embed)) await muatAudio(b, true);
+  gambarPemutar();
+}
+function gambarPemutar() {
+  const b = putaran.b; if (!b) return;
+  const lama = $('.pemutar'), p = el('div', 'pemutar'), d = el('div', 'dalam'); p.append(d);
+  warnaSampul(b, c => p.style.setProperty('--warna', c));
+  const kep = el('div', 'kep'), img = el('img', 'art'), pilih = el('input');
+  kep.append(tombol('⌄', kecilkan, 'Perkecil'), el('span', '', 'Sedang diputar'), tombol('✕', () => { au.pause(); p.remove(); $('.mini')?.remove(); }, 'Tutup'));
+  img.src = b.cover; img.alt = '';
+  const judul = el('div'), oleh = el('div', 'oleh', b.author.join(', ')); judul.append(el('h2', '', b.name), oleh);
+  pilih.type = 'file'; pilih.accept = 'audio/*,.m4b'; pilih.hidden = true;
+  pilih.onchange = async () => {
+    const f = pilih.files[0]; if (!f) return;
+    let tersimpan = true; try { await gudang('readwrite', s => s.put(f, 'audio:' + b.url)); } catch { tersimpan = false; }
+    putaran.punya.push('audio:' + b.url);
+    if (tersimpan) await muatAudio(b, true); else { putaran.pesan = ''; au.src = URL.createObjectURL(f); au.play().catch(() => {}); }
+    gambarPemutar();
+  };
+  d.append(kep, img, judul);
+  const unggah = tombol(au.src ? 'Ganti file audio' : '📂 Pilih file audio', () => pilih.click()); unggah.className = au.src ? '' : 'hijau';
+  if (putaran.embed) { const f = el('iframe'); f.src = putaran.embed; f.allow = 'autoplay; encrypted-media'; f.title = 'Audiobook'; d.append(f); }
+  else {
+    const pos = el('input'), jam = el('div', 'waktu'), k = el('span'), s = el('span'), kontrol = el('div', 'kontrol'), tambahan = el('div', 'tambahan'), vol = el('input');
+    pos.type = 'range'; pos.min = 0; pos.value = 0; pos.ariaLabel = 'Posisi audio'; jam.append(k, s);
+    const acak = tombol('⇄', () => { putaran.acak = !putaran.acak; acak.classList.toggle('nyala', putaran.acak); }, 'Acak');
+    const ulang = tombol('↻', () => { putaran.ulang = au.loop = !au.loop; ulang.classList.toggle('nyala', au.loop); }, 'Ulangi');
+    acak.classList.toggle('nyala', putaran.acak); ulang.classList.toggle('nyala', putaran.ulang);
+    const pp = tombol('▶', mainkan, 'Putar / jeda'); pp.className = 'main pp';
+    kontrol.append(acak, tombol('⏮', () => pindah(-1), 'Sebelumnya'), pp, tombol('⏭', () => pindah(1), 'Berikutnya'), ulang);
+    const laju = el('select'), waktuTidur = el('select'); laju.ariaLabel = 'Kecepatan'; waktuTidur.ariaLabel = 'Timer tidur';
+    for (const v of [.75, 1, 1.25, 1.5, 2]) laju.add(new Option(v + '×', v));
+    for (const v of [0, 15, 30, 60]) waktuTidur.add(new Option(v ? `☾ ${v} mnt` : '☾ mati', v));
+    laju.value = au.defaultPlaybackRate; laju.onchange = () => au.playbackRate = au.defaultPlaybackRate = +laju.value;
+    waktuTidur.onchange = () => { clearTimeout(tidur); if (+waktuTidur.value) tidur = setTimeout(() => au.pause(), waktuTidur.value * 60000); };
+    tambahan.append(laju, tombol('↺ 15', () => au.currentTime -= 15, 'Mundur 15 detik'), tombol('30 ↻', () => au.currentTime += 30, 'Maju 30 detik'), waktuTidur);
+    vol.type = 'range'; vol.min = 0; vol.max = 1; vol.step = .05; vol.value = au.volume; vol.ariaLabel = 'Volume'; vol.oninput = () => au.volume = +vol.value;
+    pos.oninput = () => au.currentTime = +pos.value;
+    p.sinkron = () => {
+      const lamanya = isFinite(au.duration) ? au.duration : 0;
+      pos.max = lamanya; pos.value = au.currentTime; k.textContent = waktu(au.currentTime); s.textContent = '-' + waktu(Math.max(0, lamanya - au.currentTime));
+    };
+    d.append(pos, jam, kontrol, tambahan, vol);
+  }
+  if (putaran.pesan) d.append(el('p', 'oleh', putaran.pesan));
+  d.append(unggah, pilih);
+  const semua = bisaDiputar();
+  if (semua.length) {
+    const daftar = el('div', 'daftar'); daftar.append(el('h3', '', 'Daftar putar'));
+    for (const x of semua) {
+      const t = tombol('', () => muatAudio(x, true).then(gambarPemutar)); t.className = 'lagu' + (x === b ? ' aktif' : '');
+      const gambar = el('img'), teks = el('span'); gambar.src = x.cover; gambar.alt = ''; teks.append(el('b', '', x.name), el('small', '', x.author.join(', '))); t.append(gambar, teks); daftar.append(t);
+    }
+    d.append(daftar);
+  }
+  lama?.remove(); document.body.append(p); p.sinkron?.(); ikonPutar();
+}
+const ikonPutar = () => document.querySelectorAll('.pp').forEach(t => t.textContent = au.paused ? '▶' : '❚❚');
+au.ontimeupdate = () => { if (putaran.b && au.currentTime > 1) simpanan('pos:audio:' + putaran.b.url, au.currentTime); $('.pemutar')?.sinkron?.(); };
+au.onplay = au.onpause = () => ikonPutar();
+au.ondurationchange = () => $('.pemutar')?.sinkron?.();
+au.onended = () => { if (!au.loop && bisaDiputar().length > 1) pindah(1); };
+au.onerror = () => { if (au.getAttribute('src')) { putaran.pesan = 'Audio tidak bisa diputar dari tautan ini. Pilih filenya dari perangkat.'; if ($('.pemutar')) gambarPemutar(); } };
 $('#q').oninput = $('#genre').onchange = $('#year').onchange = $('#lang').onchange = render;
+lukisan(); suasana();
 fetch('books.json', { cache: 'no-store' }).then(r => r.json()).then(data => {
   books = data.sort((a, b) => a.name.localeCompare(b.name));
   for (const g of [...new Set(books.flatMap(b => b.genre))].sort()) $('#genre').add(new Option(`${g} (${books.filter(b => b.genre.includes(g)).length})`, g));
   for (const y of [...new Set(books.flatMap(b => b.year))].sort()) $('#year').add(new Option(y));
   for (const l of [...new Set(books.map(b => b.lang).filter(Boolean))].sort()) $('#lang').add(new Option(l));
   render();
-}).catch(() => $('main').textContent = 'Data buku belum ada. Jalankan workflow di tab Actions.');
+}).catch(e => { console.error(e); $('main').textContent = 'Data buku belum ada. Jalankan workflow di tab Actions.'; });
 </script>
 </html>

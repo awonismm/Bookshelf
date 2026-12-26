@@ -1,5 +1,5 @@
 // Ambil isi database Bookshelf dari Notion, simpan ke folder site/
-import { mkdir, writeFile, copyFile } from 'node:fs/promises';
+import { mkdir, writeFile, copyFile, cp } from 'node:fs/promises';
 const DS = 'fe36524e-9d3a-827e-ba0d-872e77bbd631';
 const TOKEN = process.env.NOTION_TOKEN;
 if (!TOKEN) throw new Error('NOTION_TOKEN belum diisi di Secrets');
@@ -87,4 +87,6 @@ do {
 
 await writeFile('site/books.json', JSON.stringify(books));
 await copyFile('index.html', 'site/index.html');
+// foto penulis untuk bingkai lukisan (folder boleh tidak ada)
+await cp('penulis', 'site/penulis', { recursive: true }).catch(() => {});
 console.log(books.length + ' buku');
