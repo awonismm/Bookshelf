@@ -273,6 +273,13 @@ body{background:radial-gradient(#f2d98c 1px,#0000 2px) 0 0/47px 53px,radial-grad
 .atas,.rak{max-width:760px;width:100%}
 html{background:linear-gradient(#0000,#0000)}
 body{max-width:796px;margin:0 auto;padding:8px 18px;border-radius:14px}
+.baris{height:222px}.b u{font-size:14px}.datar{font-size:13px}
+.label{font-size:15px;line-height:22px;bottom:-18px;padding:0 14px}
+.ornamen .hias.lampu,.ornamen .hias.teleskop,.ornamen .hias.gramofon{flex-basis:148px;width:148px;height:182px}
+.ornamen .hias.lampu{flex-basis:134px;width:134px}.baris{padding:0 4px}
+/* judul punggung tajam: tanpa bayangan dan pantulan kaca */
+.b u,.datar{box-shadow:none;text-shadow:none;filter:none}.pintu{background:transparent!important}.pintu::before{display:none}
+.di-atas .hias.jam{translate:-30px 0}
 </style>
 <nav>
  <input id="q" type="search" placeholder="Cari judul, penulis, genre" aria-label="Cari">
@@ -312,7 +319,7 @@ function makeBook(b) {
   const kotak = el('span', 'k'); kotak.append(el('span', 'kertas'), spine, front); e.append(kotak);
   e.style.setProperty('--d', Math.min(52, Math.max(18, b.pages / 14)) + 'px');
   const acak = [...b.name].reduce((t, c) => (t * 31 + c.charCodeAt(0)) % 997, 7);
-  e.style.setProperty('--h', 132 + acak % 37 + 'px');
+  e.style.setProperty('--h', 160 + acak % 40 + 'px');
   if (b.cover) front.style.backgroundImage = `url("${b.cover}")`; else front.textContent = b.name;
   warnai(spine, b);
   if (b.spine) { spine.style.background = `url("${b.spine}") center/100% 100%`; spine.textContent = '';
@@ -358,7 +365,7 @@ const TAHUN = ['2026', '2027', '2028', '2029'];
 const PALET = ['#7d2e2e', '#2f5d50', '#2d4a73', '#8a6a1f', '#5b3b6e', '#3d3d3d', '#9b4f63'];
 const acakDari = s => [...s].reduce((t, c) => (t * 31 + c.charCodeAt(0)) % 997, 7);
 // tebal buku mengikuti jumlah halaman
-const tebal = b => Math.round(Math.min(78, Math.max(14, (b.pages || 250) / 15)));
+const tebal = b => Math.round(Math.min(94, Math.max(20, (b.pages || 250) / 12)));
 // bentuk susunan berulang: berdiri, ditumpuk rebah, dipajang menghadap depan
 const POLA = ['b', 'b', 'b', 'miring', 'tumpuk', 'b', 'b', 'b', 'miring'];
 let urutan = [], pilihanKe = -1;
@@ -370,12 +377,12 @@ function susun(list, geser) {
     if (jenis === 'tumpuk') {
       const isi = list.slice(i, i + 2);
       // tumpukan yang terlalu tinggi dibiarkan berdiri
-      if (isi.length > 1 && tebal(isi[0]) + tebal(isi[1]) <= 130) {
+      if (isi.length > 1 && tebal(isi[0]) + tebal(isi[1]) <= 156) {
         const d = el('div', 'tumpuk');
         d.append(...isi.map((b, n) => {
           const e = el('button', 'datar', b.name); e.title = e.ariaLabel = b.name;
           e.style.setProperty('--d', tebal(b) + 'px');
-          e.style.setProperty('--w', 140 - n * 12 - acakDari(b.name) % 9 + 'px');
+          e.style.setProperty('--w', 170 - n * 12 - acakDari(b.name) % 9 + 'px');
           warnai(e, b); pasang(e, b); return e;
         }));
         out.push(d); i += isi.length; continue;
@@ -417,7 +424,7 @@ function render() {
     const isi = hit.filter(b => t === 'Tanpa tahun' ? !b.year.length : b.year.includes(t));
     const s = el('section', 'tingkat'), baris = el('div', 'baris');
     baris.append(...susun(isi, n * 2));
-    s.append(baris, el('span', 'label', t)); lemari.append(s);
+    s.append(baris, el('span', 'label', `${t} · ${isi.length} buku`)); lemari.append(s);
   });
   const atas = el('div', 'atas'), rak = el('div', 'rak'), geser = el('div', 'ctl'), seek = el('input');
   atas.innerHTML = MAHKOTA;
@@ -429,10 +436,10 @@ function render() {
   // diletakkan di sela buku (posisi), atau dengan jarak tak beraturan di tingkat yang lengang
   const taruh = (h, n, posisi, jarak = '6px') => { const br = semua[n % semua.length], o = bungkus(h, 'ornamen'); o.style.marginLeft = jarak; br.insertBefore(o, br.querySelectorAll(':scope > :not(.ornamen)')[posisi] || null); };
   const diAtas = (h, n) => { const t = semua[n % semua.length].querySelector('.tumpuk'); if (t) t.append(bungkus(h, 'di-atas')); else taruh(h, n, 99, '7%'); };
-  taruh(vas, 0, 99, '5%'); diAtas(ramuan, 0);
-  taruh(globe, 1, 2); taruh(teleskop, 1, 99, '16%'); diAtas(lilin, 1);
-  taruh(gramofon, 2, 1, '13%'); taruh(kelinci, 2, 99, '2px'); taruh(jam, 2, 99, '28%');
-  taruh(pasir, 3, 0, '34%'); taruh(hantu, 3, 99, '22%');
+  taruh(vas, 0, 99, '5%'); diAtas(figur('tengkorak', gbr('0 0 60 70', `<path d="M30 6C13 6 6 18 6 31c0 9 5 13 9 16l1 9q14 4 28 0l1-9c4-3 9-7 9-16C54 18 47 6 30 6z" fill="#efe4c8" stroke="#7a6440" stroke-width="2"/><ellipse cx="20" cy="32" rx="7" ry="8" fill="#24140c"/><ellipse cx="40" cy="32" rx="7" ry="8" fill="#24140c"/><path d="M30 39l-4 7h8z" fill="#24140c"/><path d="M20 52v6M25 53v7M30 53v7M35 53v7M40 52v6M33 8l-3 8 4 5" stroke="#7a6440" stroke-width="1.5" fill="none"/><path d="M17 62q13 8 26 0l-2 6q-11 5-22 0z" fill="#efe4c8" stroke="#7a6440"/>`), 'Tengkorak kecil', e => { gerak(e, 'lompat'); bunyi([196, 147], .12); }), 0);
+  taruh(globe, 1, 2); taruh(teleskop, 1, 99, '16%'); diAtas(jam, 1);
+  taruh(gramofon, 2, 1, '13%'); taruh(kelinci, 2, 99, '2px'); taruh(lilin, 2, 99, '28%');
+  taruh(pasir, 3, 0, '34%'); taruh(ramuan, 3, 99, '64px'); taruh(hantu, 3, 99, '22%');
   taruh(lampu, 0, 99, 'auto'); // lampu selalu di pojok kanan
   // bola ramalan tepat setelah Platina Data
   const platina = [...lemari.querySelectorAll('.b')].find(e => e.textContent.includes('Platina Data'));
