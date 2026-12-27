@@ -711,7 +711,7 @@ const jeda = ms => new Promise(r => setTimeout(r, ms));
 const tunggu = (e, kf, ms = 800) => e.animate(kf, { duration: matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : ms, easing: 'cubic-bezier(.4,.1,.2,1)', fill: 'forwards' }).finished;
 function ukuran() {
   const lebar = Math.floor((innerWidth - 40) / 2);
-  const tinggi = Math.max(240, Math.min(innerHeight - 124, 600));
+  const tinggi = Math.max(240, Math.min(innerHeight - 124, 1000));
   const pw = Math.max(140, Math.min(lebar, Math.round(tinggi * .7)));
   return { pw, ph: Math.min(tinggi, Math.round(pw * 1.75)) };
 }
@@ -915,6 +915,16 @@ function halamanPesan(b, pesan) {
   box.append(el('h2', '', b.name), el('p', '', pesan), aksi, pilih);
   return box;
 }
+// layar penuh; kalau embed tidak mengizinkan, rak dibuka di tab baru
+let bukuLayar = null;
+function layarPenuh(b) {
+  bukuLayar = b;
+  const tabBaru = () => open(location.href, '_blank');
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (document.fullscreenEnabled) document.documentElement.requestFullscreen().catch(tabBaru);
+  else tabBaru();
+}
+document.addEventListener('fullscreenchange', () => setTimeout(() => { if (bukuLayar && pg?.el.classList.contains('baca')) baca(bukuLayar); }, 300));
 async function baca(b, file) {
   const asal = pg?.asal, p = baruPanggung('baca', asal);
   p.el.append(el('p', '', 'Membuka buku…'));
@@ -1159,6 +1169,7 @@ async function tampil(b, p, sumber, dariFile) {
   const kananBar = el('div');
   kananBar.append(tombol('☰', daftar, 'Daftar isi dan bookmark'), tombol('🔍', cari, 'Cari'), tombol('Aa', tampilan, 'Tampilan'), tStabilo, tBook);
   if (dariFile) kananBar.append(tombol('⏏', async () => { await gudang('readwrite', s => s.delete(b.url)).catch(() => {}); baca(b); }, 'Lepas file dari perangkat ini'));
+  kananBar.prepend(tombol('⛶', () => layarPenuh(b), 'Layar penuh'));
   bar.append(tombol('✕', tutupPanggung, 'Kembalikan ke rak'), kananBar);
   nav.append(tombol('‹', () => maju(-1), 'Halaman sebelumnya'), nomor, tombol('›', () => maju(1), 'Halaman berikutnya'));
   p.tutup = () => { hidup = false; document.removeEventListener('selectionchange', cekPilihan); sumber.buang?.(); };
