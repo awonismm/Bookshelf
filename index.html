@@ -280,6 +280,15 @@ body{max-width:796px;margin:0 auto;padding:8px 18px;border-radius:14px}
 /* judul punggung tajam: tanpa bayangan dan pantulan kaca */
 .b u,.datar{box-shadow:none;text-shadow:none;filter:none}.pintu{background:transparent!important}.pintu::before{display:none}
 .di-atas .hias.jam{translate:-30px 0}
+.tl{position:absolute;inset:0;overflow:hidden;line-height:1;text-align:initial;user-select:text;-webkit-user-select:text}
+.tl span,.tl br{position:absolute;color:transparent;white-space:pre;transform-origin:0 0;cursor:text}
+.tl ::selection{background:#8a5cc455}
+.buku.menyapu .tl{pointer-events:none}
+.warna .arti{max-width:80vw;white-space:normal;text-align:center}
+.pemutar .lirik .bait{position:relative;max-height:260px;overflow-y:auto}
+.pemutar .bait button{display:block;width:100%;text-align:left;font-size:17px;font-weight:700;color:#ffffff80;padding:6px 0}
+.pemutar .bait button.aktif{color:#fff}.pemutar .bait small{display:block;font-size:13px;font-weight:400;color:#1db954}
+.pemutar .lirik>button.nyala{color:#1db954}
 </style>
 <nav>
  <input id="q" type="search" placeholder="Cari judul, penulis, genre" aria-label="Cari">
@@ -772,7 +781,7 @@ function judulHalaman(b) {
 }
 function isiInfo(b) {
   const d = el('div', 'info'), dl = el('dl'), aksi = el('div', 'aksi');
-  for (const [k, v] of [['Genre', b.genre.join(', ')], ['Jenis', b.type], ['Bahasa', b.lang], ['Halaman', b.total || b.pages], ['Status', b.status], ['Tahun baca', b.year.join(', ')], ['Rating', b.rating], ['Favorit', b.favorite ? '❤️ Ya' : '']])
+  for (const [k, v] of [['Genre', b.genre.join(', ')], ['Jenis', b.type], ['Bahasa', b.lang], ['Halaman', b.total || b.pages], ['Halaman di reader', simpanan('hal:' + b.url)], ['Status', b.status], ['Tahun baca', b.year.join(', ')], ['Rating', b.rating], ['Favorit', b.favorite ? '❤️ Ya' : '']])
     if (v) dl.append(el('dt', '', k), el('dd', '', String(v)));
   d.append(el('h2', '', b.name), el('div', '', b.author.join(', ')), dl);
   if (b.total) { const p = el('progress'); p.max = b.total; p.value = b.read ?? 0; d.append(p, el('div', '', `${b.read ?? 0} dari ${b.total} halaman`)); }
@@ -899,7 +908,7 @@ async function muat(buf) {
     // worker lintas domain harus lewat blob
     lib.GlobalWorkerOptions.workerSrc ||= URL.createObjectURL(new Blob([`import "${PDFJS}pdf.worker.min.mjs";`], { type: 'text/javascript' }));
     const pdf = await lib.getDocument({ data: buf }).promise;
-    return { pdf, buang: () => pdf.destroy() };
+    return { pdf, lib, buang: () => pdf.destroy() };
   }
   return awal.startsWith('PK') ? bukaEpub(buf) : bukaTeks(buf);
 }
@@ -1010,6 +1019,13 @@ async function tampil(b, p, sumber, dariFile) {
         const sk = Math.min(pw / s.width, ph / s.height), w = s.width * sk, h = s.height * sk;
         lapis.style.cssText = `position:absolute;left:${(pw - w) / 2}px;top:${(ph - h) / 2}px;width:${w}px;height:${h}px`;
         for (const x of coretan()) if (x.k === k) lapis.append(kotakCoret(x));
+        // lapisan teks transparan supaya kata di PDF bisa diblok
+        pdf.getPage(k + 1).then(async page => {
+          const skala = w / page.getViewport({ scale: 1 }).width, tl = el('div', 'tl');
+          tl.style.setProperty('--scale-factor', skala);
+          lapis.prepend(tl);
+          await new sumber.lib.TextLayer({ textContentSource: await page.getTextContent(), container: tl, viewport: page.getViewport({ scale: skala }) }).render();
+        }).catch(console.warn);
       }).catch(() => {});
       return f;
     }
@@ -1074,10 +1090,29 @@ async function tampil(b, p, sumber, dariFile) {
     ukur.remove(); return k;
   }
   const posisiDi = (isi, node, off) => { const r = document.createRange(); r.setStart(isi, 0); r.setEnd(node, off); return r.toString().length; };
+  async function terjemahkan(teks) {
+    const hasil = el('span', 'arti', 'Menerjemahkan…');
+    popWarna([hasil]);
+    try {
+      const arah = b.lang === 'Bahasa Indonesia' ? 'id|en' : 'en|id';
+      const d = await (await fetch(`https://api.mymemory.translated.net/get?langpair=${arah}&q=${encodeURIComponent(teks)}`)).json();
+      if (+d.responseStatus !== 200) throw new Error(d.responseDetails);
+      hasil.textContent = teks + ' → ' + d.responseData.translatedText;
+    } catch { hasil.textContent = 'Gagal menerjemahkan. Cek internet atau coba lagi nanti (ada batas harian).'; }
+  }
+  function tombolArti(teks) {
+    const t = tombol('🌐 Terjemahkan', () => teks.length > 300 ? popWarna([el('span', 'arti', 'Blok teks yang lebih pendek')]) : terjemahkan(teks));
+    t.className = 'teks'; return t;
+  }
   function cekPilihan() {
     if (pg !== p) return document.removeEventListener('selectionchange', cekPilihan);
     const s = getSelection();
-    if (pdf || s.isCollapsed || !s.rangeCount) return;
+    if (s.isCollapsed || !s.rangeCount) return;
+    const dipilih = s.toString().trim().replace(/\s+/g, ' ');
+    if (pdf) {
+      if (dipilih && buku.contains(s.anchorNode) && s.anchorNode.parentElement.closest('.tl')) popWarna([tombolArti(dipilih)]);
+      return;
+    }
     const r = s.getRangeAt(0), isi = (r.startContainer.parentElement || r.startContainer).closest?.('.isi');
     if (!isi || !buku.contains(isi)) return;
     const akhir = (r.endContainer.nodeType === 1 ? r.endContainer : r.endContainer.parentElement).closest('.isi');
@@ -1085,7 +1120,7 @@ async function tampil(b, p, sumber, dariFile) {
     const z = akhir && akhir.dataset.bab === isi.dataset.bab ? posisiDi(akhir, r.endContainer, r.endOffset) : a + r.toString().length;
     if (z <= a) return;
     pilihanTeks = { bab: +isi.dataset.bab, s: a, e: z, teks: s.toString().trim().replace(/\s+/g, ' ').slice(0, 40) };
-    popWarna(WARNA_STABILO.map((w, n) => { const t = tombol('', () => simpanCoret([...coretan(), { ...pilihanTeks, id: String(Date.now()), warna: w }]), 'Stabilo warna ' + (n + 1)); t.style.setProperty('--s', w); return t; }));
+    popWarna(WARNA_STABILO.map((w, n) => { const t = tombol('', () => simpanCoret([...coretan(), { ...pilihanTeks, id: String(Date.now()), warna: w }]), 'Stabilo warna ' + (n + 1)); t.style.setProperty('--s', w); return t; }).concat(tombolArti(dipilih)));
   }
   let warnaPdf = WARNA_STABILO[0];
   let penghapus = false;
@@ -1153,7 +1188,7 @@ async function tampil(b, p, sumber, dariFile) {
     const ubah = async (k, v) => {
       if (sibuk) return;
       const pos = posisi(hal); set[k] = v; simpanan('setelan-baca', set); pakaiSetelan();
-      if ((k === 'huruf' || k === 'font') && !pdf) { sibuk = true; await hitung(); sibuk = false; }
+      if ((k === 'huruf' || k === 'font') && !pdf) { sibuk = true; await hitung(); simpanan('hal:' + b.url, total); sibuk = false; }
       tunjuk(dariPosisi(pos)); tutupMenu(); tampilan();
     };
     if (!pdf) [11, 13, 15, 18, 21, 24].forEach((s, i) => { const t = tombol('A', () => ubah('huruf', i), 'Ukuran huruf ' + (i + 1)); t.style.fontSize = s + 'px'; if (set.huruf === i) t.className = 'aktif'; huruf.append(t); });
@@ -1174,7 +1209,7 @@ async function tampil(b, p, sumber, dariFile) {
   nav.append(tombol('‹', () => maju(-1), 'Halaman sebelumnya'), nomor, tombol('›', () => maju(1), 'Halaman berikutnya'));
   p.tutup = () => { hidup = false; document.removeEventListener('selectionchange', cekPilihan); sumber.buang?.(); };
   p.maju = maju;
-  pakaiSetelan(); await hitung(); if (pg !== p) return;
+  pakaiSetelan(); await hitung(); if (pg !== p) return; simpanan('hal:' + b.url, total);
   hal = rapikan(dariPosisi(simpanan(kunci)));
   const s = sampulBuku(b); s.lastChild.append(isiHalaman(hal));
   kiri.append(isiHalaman(hal)); kanan.append(isiHalaman(hal + 1));
@@ -1260,6 +1295,64 @@ async function dengar(b) {
   if (putaran.b !== b || (!au.src && !putaran.embed)) await muatAudio(b, true);
   gambarPemutar();
 }
+// ---------- lirik / transkrip (.srt .vtt .lrc) ----------
+const artiLirik = new Map();
+let terjemahOtomatis = false;
+function bacaLirik(teks) {
+  const hasil = [], jam = t => t.replace(',', '.').split(':').reduce((a, x) => a * 60 + +x, 0);
+  teks = teks.replace(/\r/g, '');
+  if (teks.includes('-->')) for (const blok of teks.split(/\n\s*\n/)) {
+    const baris = blok.split('\n'), i = baris.findIndex(x => x.includes('-->')); if (i < 0) continue;
+    const isi = baris.slice(i + 1).join(' ').replace(/<[^>]*>/g, '').trim();
+    if (isi) hasil.push({ t: jam(baris[i].split('-->')[0].trim()), teks: isi });
+  } else for (const x of teks.split('\n')) {
+    const m = x.match(/^\[(\d+:\d+(?:\.\d+)?)\](.*)/);
+    if (m && m[2].trim()) hasil.push({ t: jam(m[1]), teks: m[2].trim() });
+  }
+  return hasil.sort((a, b) => a.t - b.t);
+}
+function bagianLirik(b) {
+  const wadah = el('div', 'daftar lirik'), isi = el('div', 'bait'), pilih = el('input');
+  let baris = [], kini = -1;
+  pilih.type = 'file'; pilih.accept = '.srt,.vtt,.lrc'; pilih.hidden = true;
+  async function arti(x) {
+    const kecil = x.el.querySelector('small');
+    const arah = b.lang === 'Bahasa Indonesia' ? 'id|en' : 'en|id', kunci = arah + x.teks;
+    if (artiLirik.has(kunci)) return void (kecil.textContent = artiLirik.get(kunci));
+    kecil.textContent = 'Menerjemahkan…';
+    try {
+      const d = await (await fetch(`https://api.mymemory.translated.net/get?langpair=${arah}&q=${encodeURIComponent(x.teks)}`)).json();
+      if (+d.responseStatus !== 200) throw new Error();
+      artiLirik.set(kunci, d.responseData.translatedText); kecil.textContent = d.responseData.translatedText;
+    } catch { kecil.textContent = 'Gagal menerjemahkan'; }
+  }
+  function isiBaris(teks) {
+    baris = bacaLirik(teks); kini = -1;
+    isi.replaceChildren(...baris.map(x => {
+      x.el = tombol('', () => { au.currentTime = x.t; arti(x); }); x.el.append(el('span', '', x.teks), el('small')); return x.el;
+    }));
+    if (!baris.length) isi.append(el('p', 'oleh', 'Belum ada transkrip. Muat file .srt, .vtt, atau .lrc.'));
+  }
+  pilih.onchange = async () => {
+    const f = pilih.files[0]; if (!f) return;
+    const teks = await f.text(); isiBaris(teks); wadah.sinkron();
+    try { await gudang('readwrite', s => s.put(teks, 'lirik:' + b.url)); } catch {}
+  };
+  const oto = tombol('🌐 Terjemahan otomatis', () => { terjemahOtomatis = !terjemahOtomatis; oto.classList.toggle('nyala', terjemahOtomatis); kini = -1; wadah.sinkron(); });
+  oto.classList.toggle('nyala', terjemahOtomatis);
+  wadah.sinkron = () => {
+    const i = baris.findLastIndex(x => x.t <= au.currentTime + .15);
+    if (i === kini) return;
+    baris[kini]?.el.classList.remove('aktif'); kini = i;
+    const x = baris[i]; if (!x) return;
+    x.el.classList.add('aktif');
+    isi.scrollTo({ top: x.el.offsetTop - isi.clientHeight / 3, behavior: 'smooth' });
+    if (terjemahOtomatis) arti(x);
+  };
+  wadah.append(el('h3', '', 'Lirik'), isi, tombol('📄 Muat transkrip', () => pilih.click()), oto, pilih);
+  gudang('readonly', s => s.get('lirik:' + b.url)).catch(() => null).then(t => { isiBaris(t || ''); wadah.sinkron(); });
+  return wadah;
+}
 function gambarPemutar() {
   const b = putaran.b; if (!b) return;
   const lama = $('.pemutar'), p = el('div', 'pemutar'), d = el('div', 'dalam'); p.append(d);
@@ -1299,7 +1392,7 @@ function gambarPemutar() {
       const lamanya = isFinite(au.duration) ? au.duration : 0;
       pos.max = lamanya; pos.value = au.currentTime; k.textContent = waktu(au.currentTime); s.textContent = '-' + waktu(Math.max(0, lamanya - au.currentTime));
     };
-    d.append(pos, jam, kontrol, tambahan, vol);
+    d.append(pos, jam, kontrol, tambahan, vol, bagianLirik(b));
   }
   if (putaran.pesan) d.append(el('p', 'oleh', putaran.pesan));
   d.append(unggah, pilih);
@@ -1315,7 +1408,7 @@ function gambarPemutar() {
   lama?.remove(); document.body.append(p); p.sinkron?.(); ikonPutar();
 }
 const ikonPutar = () => document.querySelectorAll('.pp').forEach(t => t.textContent = au.paused ? '▶' : '❚❚');
-au.ontimeupdate = () => { if (putaran.b && au.currentTime > 1) simpanan('pos:audio:' + putaran.b.url, au.currentTime); $('.pemutar')?.sinkron?.(); };
+au.ontimeupdate = () => { if (putaran.b && au.currentTime > 1) simpanan('pos:audio:' + putaran.b.url, au.currentTime); $('.pemutar')?.sinkron?.(); $('.lirik')?.sinkron(); };
 au.onplay = au.onpause = () => ikonPutar();
 au.ondurationchange = () => $('.pemutar')?.sinkron?.();
 au.onended = () => { if (!au.loop && bisaDiputar().length > 1) pindah(1); };
